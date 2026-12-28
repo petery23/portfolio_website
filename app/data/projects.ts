@@ -118,6 +118,27 @@ export const PROJECTS: Project[] = [
     stack: ['Python', 'CircuitPython', 'Raspberry Pi 5', 'Raspberry Pi Pico', 'Jev', 'Gemini', 'DeepSeek', 'Qwen', 'Deepgram'],
   },
   {
+    id: 'train-of-four',
+    filename: 'train-of-four.md',
+    title: 'Train of Four',
+    tagline: 'An Android app that measures muscle twitches with the phone\'s camera.',
+    meta: ['Team captain', 'Dream Team Engineering', 'January 2026 to now', 'In development'],
+    links: [],
+    what: [
+      'Before a patient wakes up from surgery, the anesthesiologist checks that the muscle relaxant has worn off. A small device stimulates a nerve four times and someone compares the twitches. If the fourth is much weaker than the first, the drug is still working.',
+      'Measuring that usually takes dedicated hardware. We want to do it with a phone.',
+    ],
+    how: {
+      heading: 'How it works',
+      points: [
+        'I lead the software team, and I designed the OpenCV pipeline that turns live video into a ratio.',
+        "The phone and the hand both move, so it tracks points in the picture with Lucas-Kanade optical flow and cancels out the camera's own shake.",
+        'What is left is a motion signal. Peak detection picks out the four twitches, which come two per second, and compares the last to the first.',
+      ],
+    },
+    stack: ['Kotlin', 'CameraX', 'MediaPipe', 'OpenCV'],
+  },
+  {
     id: 'motion-metric',
     filename: 'motion-metric.md',
     title: 'MotionMetric',

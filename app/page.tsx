@@ -372,6 +372,31 @@ function ModelRace() {
   );
 }
 
+// Four twitches that fade while the relaxant is working. Drag to see the ratio the app reports.
+function TwitchTrace() {
+  const [ratio, setRatio] = useState(0.4);
+  const points = Array.from({ length: 241 }, (_, x) => {
+    const y = [0, 1, 2, 3].reduce((sum, n) => {
+      const height = 1 - (1 - ratio) * (n / 3);
+      return sum + height * Math.exp(-(((x - 30 - n * 60) / 7) ** 2));
+    }, 0);
+    return `${x * 2.5},${(100 - y * 82).toFixed(1)}`;
+  }).join(' ');
+  return (
+    <div className="trace">
+      <svg viewBox="0 0 600 108" role="img" aria-label={`Four twitches. The last is ${Math.round(ratio * 100)}% as strong as the first.`}>
+        <polyline pathLength={1} points={points} />
+      </svg>
+      <div className="trace-row">
+        <label htmlFor="relaxant">Relaxant wearing off</label>
+        <input id="relaxant" type="range" min={0} max={1} step={0.01} value={ratio} onChange={e => setRatio(Number(e.target.value))} />
+        <output htmlFor="relaxant">4th / 1st = {ratio.toFixed(2)}</output>
+      </div>
+      <p className="note">A drawing of the idea, not patient data.</p>
+    </div>
+  );
+}
+
 function ProjectContent({ project: p, openFile }: { project: Project; openFile: (id: string) => void }) {
   const [shown, setShown] = useState(0);
   const hero = p.media?.[shown];
@@ -411,7 +436,7 @@ function ProjectContent({ project: p, openFile }: { project: Project; openFile: 
         <div className="thumbs">
           {p.media.map((m, i) => (
             <button type="button" key={m.src} className={i === shown ? 'on' : ''} onClick={() => setShown(i)} aria-label={`Show ${m.alt}`} aria-pressed={i === shown}>
-              <Image src={m.src} alt="" width={96} height={54} />
+              <Image src={m.src} alt="" width={96} height={54} loading="eager" />
             </button>
           ))}
         </div>
@@ -426,6 +451,7 @@ function ProjectContent({ project: p, openFile }: { project: Project; openFile: 
           <h2>{p.how.heading}</h2>
           {p.how.intro && <p>{p.how.intro}</p>}
           {p.id === 'exospace' && <ModelRace />}
+          {p.id === 'train-of-four' && <TwitchTrace />}
           <ul>{p.how.points.map(t => <li key={t}>{t}</li>)}</ul>
         </>
       )}

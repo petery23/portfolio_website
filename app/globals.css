@@ -367,7 +367,7 @@ button.s-item { background: none; border: 0; font: inherit; color: inherit; padd
 .now-block:hover { border-color: var(--accent); }
 .now-block b { flex: 0 0 44px; color: var(--muted); font-weight: 500; }
 .now-block span { display: flex; gap: 8px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin: 12px 0 8px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 12px 0 8px; }
 .card { display: flex; flex-direction: column; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; color: var(--text); }
 .card-img { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 8px; }
 .card-img img { object-fit: cover; transition: transform 0.2s ease; }
@@ -383,7 +383,7 @@ button.s-item { background: none; border: 0; font: inherit; color: inherit; padd
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .hero img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; }
 .thumbs { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px; }
-.thumbs button { flex: 0 0 auto; padding: 0; border: 2px solid transparent; border-radius: 5px; background: none; cursor: pointer; opacity: 0.55; }
+.thumbs button { flex: 0 0 auto; padding: 0; border: 2px solid transparent; border-radius: 5px; background: var(--border); cursor: pointer; opacity: 0.7; }
 .thumbs button img { display: block; width: 84px; height: auto; border-radius: 3px; }
 .thumbs button.on { border-color: var(--accent); opacity: 1; }
 .thumbs button:hover { opacity: 1; }
@@ -511,3 +511,16 @@ main:focus { outline: none; }
   .race.go .lane-bar, .race.go .lane-end { animation-play-state: running; }
 }
 @keyframes grow { from { width: 0; } }
+
+@media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }
+
+/* Train of Four: twitch trace */
+.trace { border: 1px solid var(--border); border-radius: 6px; background: var(--sidebar); padding: 12px 14px; margin: 4px 0 18px; font: 12.5px var(--font-mono); }
+.trace svg { display: block; width: 100%; height: auto; }
+.trace polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 1; }
+.trace-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
+.trace-row input { flex: 1 1 140px; accent-color: var(--accent); }
+.trace-row output { min-width: 124px; }
+.md .trace .note { margin: 8px 0 0; font-size: 12px; }
+@media (prefers-reduced-motion: no-preference) { .trace polyline { animation: trace 2s linear; } }
+@keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

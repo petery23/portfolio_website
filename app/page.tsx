@@ -249,11 +249,10 @@ function ReadmeContent({ openFile }: { openFile: (id: string) => void }) {
       <div className="profile-row">
         <div className="avatar-wrap">
           <Image
-            src="/headshot_cropped.png"
+            src="/headshot.jpg"
             alt="Peter Yungman"
             width={150}
             height={150}
-            style={{ width: '110%', height: '110%', objectFit: 'cover', objectPosition: '45% 50%', transform: 'translate(0%, -10%)' }}
             priority
           />
         </div>

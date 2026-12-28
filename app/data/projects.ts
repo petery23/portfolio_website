@@ -139,25 +139,6 @@ export const PROJECTS: Project[] = [
     stack: ['Kotlin', 'CameraX', 'MediaPipe', 'OpenCV'],
   },
   {
-    id: 'motion-metric',
-    filename: 'motion-metric.md',
-    title: 'MotionMetric',
-    tagline: 'A phone app that gives ultimate frisbee players feedback on their throwing form.',
-    meta: ['Aug to Nov 2025'],
-    links: [],
-    what: ['You film a throw on your phone. The app tracks your body through the throw and gives you feedback on the mechanics.'],
-    how: {
-      heading: 'How I built it',
-      points: [
-        'The app is React Native.',
-        'The video analysis runs in Python with MediaPipe, behind a Flask backend deployed on Google Cloud Run.',
-        'Firebase handles login and stores the data.',
-      ],
-    },
-    note: 'The repo is private.',
-    stack: ['React Native', 'Flask', 'MediaPipe', 'Firebase', 'Google Cloud Run'],
-  },
-  {
     id: 'pentest',
     filename: 'pentest-playbook.md',
     title: 'Pentest Playbook',
@@ -182,23 +163,5 @@ export const PROJECTS: Project[] = [
     note: "It's a backtest from a student program, not investing advice. The demo can take a minute to wake up.",
     stack: ['Python', 'Flask', 'pandas', 'Plotly'],
     writeup: 'financial-algorithm',
-  },
-  {
-    id: 'winging',
-    filename: 'winging-flights.md',
-    title: 'WingingFlights',
-    tagline: 'Emails you when a cheap roundtrip flight shows up.',
-    meta: ['2025'],
-    links: [{ label: 'Source on GitHub', href: 'https://github.com/petery23/WingingFlights' }],
-    what: ['You enter your airport, dates, trip length and a price limit. Each morning it checks flight prices and emails you anything under your limit.'],
-    how: {
-      heading: 'What I did',
-      points: [
-        'I added the web sign-up form, reworked how it stores users, and set it up to deploy.',
-        'Flight data comes from SerpApi and the emails go out through Gmail.',
-      ],
-    },
-    note: 'The original idea and first version are by JackyLevi. This is my version of it.',
-    stack: ['Python', 'SerpApi'],
   },
 ];

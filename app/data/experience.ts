@@ -9,7 +9,7 @@ export interface Role {
 
 export const EXPERIENCE: Role[] = [
   { org: 'Datadog', role: 'Software Engineering Intern, New York', dates: 'Summer 2027', kind: 'incoming' },
-  { org: 'Vispero', role: 'Software Engineer (contract, part-time)', dates: 'Dec 2026 to now', kind: 'work', text: 'Contract software engineering for Vispero, which makes assistive technology.' },
+  { org: 'Vispero', role: 'Software Engineer (contract, part-time)', dates: 'Dec 2026 to now', kind: 'work', text: "I'm building licensing software for JAWS, Vispero's screen reader for people who are blind or have low vision." },
   {
     org: 'Dream Team Engineering', role: 'VP Technology', dates: 'May 2026 to now', kind: 'work',
     text: "Dream Team is a UF student group that builds medical technology for UF Health Shands. I'm in charge of all the software: 11 project teams and more than 50 student engineers.",

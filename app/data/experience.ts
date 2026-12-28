@@ -4,7 +4,7 @@ export interface Role {
   dates: string;
   text?: string;
   points?: string[];
-  kind: 'incoming' | 'work' | 'campus' | 'school';
+  kind: 'incoming' | 'work' | 'school';
 }
 
 export const EXPERIENCE: Role[] = [
@@ -28,7 +28,7 @@ export const EXPERIENCE: Role[] = [
     ],
   },
   { org: 'Dream Team Engineering', role: 'Team captain, Train of Four', dates: 'Jan 2026 to now', kind: 'work', text: "I lead the team building an Android app that uses the phone's camera to measure muscle twitches, which is how anesthesiologists check whether a muscle relaxant has worn off. I designed the OpenCV pipeline that cancels out camera shake and picks out each twitch. It's still in development." },
-  { org: 'University of Florida', role: 'Teaching Assistant, Applications of Discrete Structures', dates: 'Aug 2025 to May 2026', kind: 'campus', text: 'I held weekly office hours and review sessions on time and space complexity, graph traversal, recursion and some cryptography, in C++ and Python.' },
+  { org: 'University of Florida', role: 'Teaching Assistant, Applications of Discrete Structures', dates: 'Aug 2025 to May 2026', kind: 'work', text: 'I held weekly office hours and review sessions on time and space complexity, graph traversal, recursion and some cryptography, in C++ and Python.' },
   { org: 'Dream Team Engineering', role: 'Software Engineer, ROM', dates: 'Jan 2025 to May 2026', kind: 'work', text: 'ROM is a mobile app that uses motion tracking to measure range of motion for physical therapy patients. I worked on the app and its Flask image analysis backend.' },
   { org: 'University of Florida', role: 'Undergraduate AI Researcher', dates: 'Aug 2024 to May 2025', kind: 'work', text: 'Built a model that looked for language patterns linked to hoarding disorder across more than 1,000 clinical transcripts, and wrote FastAPI endpoints to run models on large batches of text.' },
   { org: 'Athlogic', role: 'Software Engineering Intern, New York', dates: 'May to Jun 2024', kind: 'work', text: 'Automated cloud server setup for a football analytics app with Terraform, and tracked down and documented infrastructure bugs.' },

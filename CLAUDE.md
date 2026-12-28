@@ -22,12 +22,14 @@ A personal portfolio website styled as a VS Code editor. The entire UI is a sing
 ## Key Files
 
 - `app/page.tsx` — the entire app: file tree, tab management, editor chrome, content rendering. All UI state (open tabs, active tab, expanded folders, accent color, dark mode) is managed here.
-- `app/data/projects.ts` — project metadata, skill definitions with per-project descriptions, and tag color map. The `Project` type uses `Skill[]` (name + description) rather than plain string tags.
+- `app/data/projects.ts` — project pages (media, links, stack).
 - `app/data/blog.tsx` — blog post content as a React component.
 - `app/globals.css` — full VS Code theme (light/dark), layout grid, and component styles.
 
 ## Patterns
 
-- Adding a new project: add entry to `PROJECTS` in `app/data/projects.ts`, add a tree node in the `TREE` array in `page.tsx`, add a `FileMeta` entry in `FILES`, and add the case to the `renderContent` switch.
-- Adding a new blog post: create/extend the blog component in `app/data/blog.tsx`, add tree node + file meta + switch case in `page.tsx`.
-- Theme colors: accent color is set via `--accent` CSS variable at runtime. Tag colors for skills are defined in `TAG_COLORS` in `app/data/projects.ts`.
+- New project or job: add an entry to `app/data/projects.ts` or `app/data/experience.ts`. The tree, search and addresses follow.
+- Résumé: edit `resume/Peter_Yungman_Resume.tex`, compile it with pdflatex, copy the PDF to `public/`, and save page 1 as `public/resume.png` (shown on phones) (one page, no phone, email or address).
+- New blog post: add it to `app/data/blog.tsx`.
+- Each file has a shareable address (`#/projects/postmark-isles`).
+- Theme colors: accent color is set via the `--accent` CSS variable at runtime.

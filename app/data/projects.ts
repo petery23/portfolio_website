@@ -1,86 +1,183 @@
-// ─── Tag colors ─────────────────────────────────────────────────────────────
-export const TAG_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  'Python':        { bg: '#dff7e3', text: '#1a7f37', border: '#b3dfc0' },
-  'MediaPipe':     { bg: '#ddf4ff', text: '#0969da', border: '#aecbf0' },
-  'OpenCV':        { bg: '#fff3cd', text: '#7d5700', border: '#e0c97d' },
-  'Flask':         { bg: '#f0f0f0', text: '#444',    border: '#ccc'    },
-  'React Native':  { bg: '#e0f2fe', text: '#0369a1', border: '#93c5de' },
-  'Firebase':      { bg: '#fef3c7', text: '#8a5700', border: '#f0d07a' },
-  'TensorFlow':    { bg: '#fee2e2', text: '#b91c1c', border: '#fca5a5' },
-  'PyTorch':       { bg: '#ffedd5', text: '#9a3412', border: '#fdba74' },
-  'MediaPipe Hands':{ bg: '#ddf4ff', text: '#0969da', border: '#aecbf0' },
-  'Natural Language Processing': { bg: '#f3e8ff', text: '#6b21a8', border: '#d8b4fe' },
-  'BeautifulSoup': { bg: '#dcfce7', text: '#166534', border: '#86efac' },
-  'Selenium':      { bg: '#fef9c3', text: '#7d5700', border: '#fde047' },
-  'SMTP':          { bg: '#f0f0f0', text: '#444',    border: '#ccc'    },
-  'SendGrid':      { bg: '#ddf4ff', text: '#0969da', border: '#aecbf0' },
-  'SQLite':        { bg: '#e0f2fe', text: '#0369a1', border: '#93c5de' },
-  'C/C++':         { bg: '#f3e8ff', text: '#6b21a8', border: '#d8b4fe' },
-  'Arduino':       { bg: '#dcfce7', text: '#166534', border: '#86efac' },
-  'Git':           { bg: '#fee2e2', text: '#b91c1c', border: '#fca5a5' },
-};
-
-// ─── Skill type ─────────────────────────────────────────────────────────────
-export interface Skill {
-  name: string;
-  description: string;
-}
-
-// ─── Project type ───────────────────────────────────────────────────────────
 export interface Project {
   id: string;
-  filename: string;  // shown in tree and tab, e.g. 'frisbee-analyzer.md'
+  filename: string; // shown in tree and tab
   title: string;
-  skills: Skill[];
-  desc: string;
-  github?: string;
-  image?: string;
+  tagline: string;
+  meta: string[];
+  links: { label: string; href: string }[]; // first one is the primary button
+  media?: { src: string; alt: string }[]; // first is the large picture, rest are thumbnails
+  videos?: { id: string; title: string; image: string; wide?: boolean }[]; // YouTube ids, loaded on click
+  highlight?: { label: string; title: string; stats: string[]; asOf: string; image: string; href: string; cta: string };
+  what: string[];
+  how?: { heading: string; intro?: string; points: string[] };
+  note?: string;
+  stack: string[];
+  writeup?: string; // blog post id
 }
 
-// ─── Projects data ──────────────────────────────────────────────────────────
+const island = (n: number, alt: string) => ({ src: `/postmark/${n}.jpg`, alt });
+
 export const PROJECTS: Project[] = [
   {
-    id: 'frisbee',
-    filename: 'frisbee-analyzer.md',
-    title: 'Ultimate Frisbee Angle Analyzer',
-    image: '/projects/ultimate_logo.png',
-    github: 'https://github.com/petery23/frisbee-analyzer',
-    skills: [
-      { name: 'Python', description: 'Core language for the backend API and computer vision pipeline' },
-      { name: 'MediaPipe', description: 'Real-time pose estimation to track wrist and elbow positions during throws' },
-      { name: 'OpenCV', description: 'Frame capture, image preprocessing, and angle calculation overlays' },
-      { name: 'Flask', description: 'REST API serving analysis results to the mobile client' },
-      { name: 'React Native', description: 'Cross-platform mobile app for recording throws and viewing feedback' },
-      { name: 'Firebase', description: 'User auth, cloud storage for video uploads, and Firestore for session history' },
+    id: 'postmark',
+    filename: 'postmark-isles.md',
+    title: 'Postmark Isles: Story Adventure',
+    tagline: 'A Roblox story adventure where you deliver the post across eight islands.',
+    meta: ['Solo', '2026', 'Live on Roblox', 'Phone, tablet, computer'],
+    links: [{ label: 'Play on Roblox', href: 'https://www.roblox.com/games/114010561171595/Postmark-Isles-Story-Adventure' }],
+    media: [
+      island(1, 'Eight islands'),
+      island(9, 'Lantern Reef'),
+      island(7, 'Clockwork Orchard'),
+      island(6, 'Sunken Cinema'),
+      island(4, 'Kite Mesa'),
+      island(2, 'Bramble Express'),
+      island(8, 'Gilded Observatory'),
+      island(3, 'Hiccup Peak'),
+      island(5, 'Lost Letter Office'),
+      island(10, 'Playing with friends'),
     ],
-    desc: 'Mobile app that analyzes throwing mechanics in ultimate frisbee using computer vision. Uses the phone camera to track wrist angles and throwing form in real time, providing feedback on separation degrees, reachback, elbow timing, and wrist speed. Designed to help players improve consistency and prevent injuries.',
+    what: [
+      'Postmark Isles is a 2.5D side-on story adventure. You deliver the post. There are eight islands, each with its own story, and you get a passport stamp for each one.',
+      "You can turn the hints off if you want to work things out yourself. It plays on phone, tablet and computer, and there's nothing to buy.",
+    ],
+    how: {
+      heading: 'How I built it',
+      intro: "I didn't type most of this code. I directed AI coding agents, Claude Code and Codex, and my job was deciding what to build, writing the tasks and checking what came back.",
+      points: [
+        'The agents work through a task queue in an unattended loop, and each task gets reviewed before it counts as done.',
+        'The game is written in Luau and synced into Roblox Studio with Rojo, so it lives in a normal git repo.',
+        'The game rules have headless tests, so a change can be checked without opening Studio.',
+      ],
+    },
+    note: 'The code is in a private repo. Happy to walk through it.',
+    stack: ['Luau', 'Rojo', 'Roblox Studio', 'Claude Code', 'Codex'],
+  },
+  {
+    id: 'ask-coil',
+    filename: 'ask-coil.md',
+    title: 'Ask Coil',
+    tagline: 'Short videos that show how everyday tech works, from the inside.',
+    meta: ['Solo', '2026', 'YouTube, Instagram, Facebook'],
+    links: [
+      { label: 'Watch on YouTube', href: 'https://www.youtube.com/@askcoil' },
+      { label: 'Instagram', href: 'https://www.instagram.com/ask.coil/' },
+      { label: 'Facebook', href: 'https://www.facebook.com/askcoil' },
+    ],
+    highlight: {
+      label: 'Most watched so far',
+      title: 'One habit makes your passwords far harder to guess',
+      stats: ['62K views', '300+ likes'],
+      asOf: 'on Facebook, as of December 28, 2026',
+      image: '/askcoil/password-reel.jpg',
+      href: 'https://www.facebook.com/reel/1704647414351001',
+      cta: 'Watch the reel',
+    },
+    videos: [
+      { id: 'ote6bfs3wRo', title: 'How a 3D printer builds a solid part from one line', image: '/askcoil/ote6bfs3wRo.jpg' },
+      { id: 'CLNT2CR0OzA', title: 'How your phone feels a fall', image: '/askcoil/CLNT2CR0OzA.jpg' },
+      { id: 'QYqMFHzIrgc', title: 'How your phone keyboard picks a letter when you miss', image: '/askcoil/QYqMFHzIrgc.jpg' },
+      { id: 'vXgbMD0EGt4', title: 'What is a 4 GB laptop waiting for when you click?', image: '/askcoil/vXgbMD0EGt4.jpg' },
+    ],
+    what: [
+      "Ask Coil is my channel of short tech explainers. Each video answers one question, like how your phone knows it's falling, or how a 3D printer builds a solid part out of a single line.",
+    ],
+    how: {
+      heading: "How it's made",
+      intro: 'Nothing in the videos is filmed. Every picture is a 3D simulation written in code.',
+      points: [
+        'The scenes are built with Remotion and three.js.',
+        'A pipeline takes each video through topic, script, fact-check, voice and posting.',
+      ],
+    },
+    stack: ['Remotion', 'three.js'],
+  },
+  {
+    id: 'exospace',
+    filename: 'exospace.md',
+    title: 'ExoSpace',
+    tagline: 'A small box you plug into any computer or phone, so you can control it by voice.',
+    meta: ['Team of four', 'SwampHacks XII', 'October 2026'],
+    links: [{ label: 'Source on GitHub', href: 'https://github.com/Michael-Venous/Exospace' }],
+    videos: [{ id: 'J34QOeUtyR8', title: 'A test run of ExoSpace', image: '/exospace/demo.jpg', wide: true }],
+    what: [
+      'ExoSpace is for people who have trouble using a keyboard and mouse. It plugs in over one USB-C cable, sees the screen through HDMI, and acts as a USB keyboard, mouse and touchscreen. You press one button and say what you want.',
+      "Nothing gets installed on the device it controls, so it can work on a library computer or a friend's laptop. Anything you can't undo, like sending or deleting, waits for a spoken yes.",
+    ],
+    how: {
+      heading: 'What I worked on',
+      intro: 'We built it in a weekend. A Raspberry Pi 5 runs the agent, and a Raspberry Pi Pico does the typing and clicking.',
+      points: [
+        'I came up with a lot of the concept, and I architected how it uses two models. Every request goes to both at once: Jev, a small fast vision model, and Gemini Flash, a bigger one that plans. If Jev is sure it sees the one thing to click, it clicks and we throw the plan away. If not, the plan is already on its way. In our benchmark that cut the wait for the first click from 3.8 seconds to about 1.',
+        'I built the voice page, which shows your words and a live view of the device. I also helped make it start before you finish talking, by treating a word like "and" as the end of one action.',
+        "Since the hackathon we've been testing a newer version where DeepSeek decides the next steps and Qwen finds where to click.",
+        'I did the Pico firmware on my own. It makes the box show up as a USB keyboard, mouse and touchscreen, and takes its commands from the Pi over a serial link.',
+      ],
+    },
+    note: 'In our benchmark the two-model version finished 89% of tasks, against 53% for our earlier one. That was on simulated screens in a browser, not real devices.',
+    stack: ['Python', 'CircuitPython', 'Raspberry Pi 5', 'Raspberry Pi Pico', 'Jev', 'Gemini', 'DeepSeek', 'Qwen', 'Deepgram'],
+  },
+  {
+    id: 'motion-metric',
+    filename: 'motion-metric.md',
+    title: 'MotionMetric',
+    tagline: 'A phone app that gives ultimate frisbee players feedback on their throwing form.',
+    meta: ['Aug to Nov 2025'],
+    links: [],
+    what: ['You film a throw on your phone. The app tracks your body through the throw and gives you feedback on the mechanics.'],
+    how: {
+      heading: 'How I built it',
+      points: [
+        'The app is React Native.',
+        'The video analysis runs in Python with MediaPipe, behind a Flask backend deployed on Google Cloud Run.',
+        'Firebase handles login and stores the data.',
+      ],
+    },
+    note: 'The repo is private.',
+    stack: ['React Native', 'Flask', 'MediaPipe', 'Firebase', 'Google Cloud Run'],
+  },
+  {
+    id: 'pentest',
+    filename: 'pentest-playbook.md',
+    title: 'Pentest Playbook',
+    tagline: 'A site that teaches four web recon techniques, built next to a scanner that runs them.',
+    meta: ['2026', 'Live'],
+    links: [{ label: 'Open the site', href: 'https://pentest-playbook.onrender.com/' }],
+    media: [{ src: '/blog_pictures/pen_test_techniques.png', alt: 'The techniques page' }],
+    what: ["I built a tool that checks a domain's headers, fuzzes for directories, enumerates subdomains and looks for exposed files. The public site explains each technique and walks through using the tool."],
+    note: "The scanner is in a private repo. I didn't want to publish a live scanning tool.",
+    stack: ['Angular'],
+    writeup: 'cybersec-journey',
+  },
+  {
+    id: 'backtester',
+    filename: 'trading-backtester.md',
+    title: 'Trading Backtester',
+    tagline: 'Backtest a simple trading strategy on any ticker.',
+    meta: ['Team of three', 'SHPE Capital', 'Live'],
+    links: [{ label: 'Open the demo', href: 'https://shpe-capital-analysts-demo-group2.onrender.com' }],
+    media: [{ src: '/blog_pictures/SHPE_Capital_Site_Thumbnail.png', alt: 'The backtester web app' }],
+    what: ['Pick tickers, a date range and starting capital, and see how the strategy would have done. It scores each stock on an SMA crossover, RSI and the MACD histogram, and puts more money into the stocks with better Sharpe ratios.'],
+    note: "It's a backtest from a student program, not investing advice. The demo can take a minute to wake up.",
+    stack: ['Python', 'Flask', 'pandas', 'Plotly'],
+    writeup: 'financial-algorithm',
   },
   {
     id: 'winging',
     filename: 'winging-flights.md',
     title: 'WingingFlights',
-    image: '/projects/wingingflights_logo.png',
-    github: 'https://github.com/petery23/WingingFlights',
-    skills: [
-      { name: 'Python', description: 'Main scripting language for scraping logic and email automation' },
-      { name: 'BeautifulSoup', description: 'HTML parsing to extract flight prices, routes, and availability' },
-      { name: 'Selenium', description: 'Browser automation for scraping JavaScript-rendered flight search pages' },
-      { name: 'SMTP', description: 'Sending formatted email alerts with matched flight deals' },
-      { name: 'SendGrid', description: 'Production email delivery for reliable, high-volume notifications' },
-      { name: 'SQLite', description: 'Local database storing user preferences, search criteria, and alert history' },
-    ],
-    desc: 'Cheap flight alert service with daily scraping and personalized notifications. Users sign up with email, travel dates, duration, and price range. Each morning the app scrapes flight data and emails users any matching low-cost options \u2014 automating trip planning and saving hours of manual searching.',
-  },
-  {
-    id: 'echoguard',
-    filename: 'echo-guard.md',
-    title: 'EchoGuard',
-    image: '/projects/EchoGuard_logo.png',
-    github: 'https://github.com/petery23/echo-guard',
-    skills: [
-      { name: 'C/C++', description: 'Low-level firmware for sensor reading, threshold logic, and alert triggers' },
-      { name: 'Arduino', description: 'Hardware platform — wired ultrasonic sensor, piezo buzzer, and LED to the microcontroller' },
-    ],
-    desc: 'Wearable night-time obstacle alert to help seniors navigate safely in the dark. A team-built Arduino device that mounts on a hat by the nightstand. An ultrasonic sensor detects nearby obstacles and triggers a piezo buzzer and LED. Includes tunable distance thresholds and alert patterns to reduce false alarms.',
+    tagline: 'Emails you when a cheap roundtrip flight shows up.',
+    meta: ['2025'],
+    links: [{ label: 'Source on GitHub', href: 'https://github.com/petery23/WingingFlights' }],
+    what: ['You enter your airport, dates, trip length and a price limit. Each morning it checks flight prices and emails you anything under your limit.'],
+    how: {
+      heading: 'What I did',
+      points: [
+        'I added the web sign-up form, reworked how it stores users, and set it up to deploy.',
+        'Flight data comes from SerpApi and the emails go out through Gmail.',
+      ],
+    },
+    note: 'The original idea and first version are by JackyLevi. This is my version of it.',
+    stack: ['Python', 'SerpApi'],
   },
 ];

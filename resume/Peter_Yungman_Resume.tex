@@ -1,0 +1,207 @@
+%-------------------------
+% Resume in Latex
+% Author : Peter Yungman
+%------------------------
+% !TEX root = relative/or/absolute/path/to/root/file.tex
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---------- Margins ----------
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.7in}
+\addtolength{\textheight}{1.6in}
+
+\urlstyle{same}
+\setlength{\footskip}{4.1pt}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generated pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      #1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+% Website version: no phone, email or address.
+\begin{center}
+    \textbf{\Huge \scshape Peter Yungman} \\ \vspace{1pt}
+    \small \href{https://www.peteryungman.com/}{\underline{peteryungman.com}} $|$
+    \href{https://www.linkedin.com/in/peter-yungman/}{\underline{linkedin.com/in/peter-yungman}} $|$
+    \href{https://github.com/petery23}{\underline{github.com/petery23}}
+\end{center}
+
+% ---------- EDUCATION ----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {University of Florida}{Expected May 2028}
+      {Bachelor of Science in Computer Science}{GPA: 4.00}
+    \vspace{-5pt}
+    \small{\item{
+    Relevant Coursework{: Data Structures \& Algorithms, Operating Systems, Databases, Discrete Mathematics, Linear Algebra} \\
+    In Progress{: AI Coding Crash Course (AI Hero)}
+    }}
+  \resumeSubHeadingListEnd
+
+% ---------- TECHNICAL SKILLS ----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: Python, Java, C, C++, JavaScript, TypeScript, SQL, C\#, Bash, Kotlin} \\
+     \textbf{AI/ML}{: RAG, pgvector, MCP, OpenAI API, Claude Code, Codex, OpenCV, MediaPipe, scikit-learn, XGBoost} \\
+     \textbf{Frameworks/Technologies}{: React, Angular, Node.js, FastAPI, Flask, Jest, Redis, Elasticsearch, PostgreSQL, pandas} \\
+     \textbf{DevOps/Cloud}{: AWS (Redshift, Lambda, DynamoDB, EC2, S3), Docker, GitHub Actions, Terraform, Linux, Kubernetes, GCP}
+    }}
+ \end{itemize}
+
+% ---------- EXPERIENCE ----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Incoming Software Engineering Intern}{Summer 2027}
+      {Datadog}{New York City, NY}
+      \vspace{5pt}
+
+    \resumeSubheading
+      {Software Engineer (Contract, Part-time)}{December 2026 -- Present}
+      {Vispero, assistive technology}{}
+      \vspace{5pt}
+
+    \resumeSubheading
+      {Software Engineering Intern}{May 2026 -- August 2026}
+      {Chicago Cubs}{Chicago, IL}
+      \resumeItemListStart
+        \resumeItem{Built a RAG pipeline indexing \textbf{20,000+} scouting reports using OpenAI embeddings stored in PostgreSQL/pgvector, enabling natural-language search across years of scouting data.}
+        \resumeItem{Exposed the retrieval system to ChatGPT through an OAuth-secured MCP server used by \textbf{30+} analysts.}
+        \resumeItem{Cut ETL pipeline runtime by \textbf{91\%} by rewriting Redshift queries with temp tables and sort keys.}
+        \resumeItem{Deployed a React dashboard serving 60-day snapshots for \textbf{150+} position players, backed by Jest tests.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {AI Undergraduate Researcher}{August 2024 -- May 2025}
+      {University of Florida}{Gainesville, FL}
+      \resumeItemListStart
+        \resumeItem{Identified a \textbf{30\%} higher topic-shift rate in patients with Hoarding Disorder across \textbf{1,000+} clinical transcripts by engineering a Python NLP pipeline, and built FastAPI endpoints so non-technical researchers could run analyses.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Software Engineering Intern}{May 2024 -- June 2024}
+      {Athlogic, Inc.}{New York City, NY}
+      \resumeItemListStart
+        \resumeItem{Created a CI/CD pipeline with GitHub Actions and Docker that tests every push and deploys to EC2 on merge, and codified the EC2 and VPC infrastructure in Terraform.}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+% ---------- PROJECTS ----------
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{ExoSpace} $|$ \emph{Python, CircuitPython, Raspberry Pi, Gemini}}{October 2026 -- Present}
+          \resumeItemListStart
+            \resumeItem{Architected a voice agent that controls any computer or phone by asking a fast vision model and a larger planning model at once, cutting time to first click from \textbf{3.8 s} to about \textbf{1 s} in simulated tests.}
+            \resumeItem{Built the voice page and the Raspberry Pi Pico firmware that acts as a USB keyboard, mouse and touchscreen.}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{Train of Four Anesthesia Monitor} $|$ \emph{Kotlin, CameraX, MediaPipe, OpenCV}}{January 2026 -- Present}
+          \resumeItemListStart
+            \resumeItem{Lead an Android team as captain and architect the OpenCV pipeline, applying Lucas-Kanade optical flow to cancel camera shake and peak detection to isolate muscle twitches in live video.}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{RISC-V Kernel} $|$ \emph{C, RISC-V Assembly, QEMU}}{September 2026}
+          \resumeItemListStart
+            \resumeItem{Built a bare-metal 64-bit kernel with no firmware or libc: trap handling, page allocator, Sv39 paging with page-fault recovery, and a preemptive round-robin scheduler, verified by an automated test harness.}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{Postmark Isles} $|$ \emph{Luau, Rojo, Claude Code, Codex}}{2026 -- Present}
+          \resumeItemListStart
+            \resumeItem{Released a Roblox story game by directing AI coding agents through a task queue with automated tests and reviews.}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+% ---------- LEADERSHIP ----------
+\section{Leadership}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {VP Technology}{May 2026 -- Present}
+      {Dream Team Engineering}{Gainesville, FL}
+      \resumeItemListStart
+        \resumeItem{Oversee \textbf{11} project teams and \textbf{50+} student engineers building clinical software for UF Health Shands, setting technical standards and reviewing system architecture across the organization.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Discrete Structures Teaching Assistant}{August 2025 -- May 2026}
+      {University of Florida}{Gainesville, FL}
+
+  \resumeSubHeadingListEnd
+
+\end{document}

@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef, useMemo, Fragment } from 'react';
 import Image from 'next/image';
-import { PROJECTS, type Skill, type Project } from './data/projects';
+import { PROJECTS, type Project } from './data/projects';
+import { EXPERIENCE } from './data/experience';
 import { BLOG_POSTS } from './data/blog';
 
 const SORTED_POSTS = [...BLOG_POSTS].sort(
@@ -48,11 +49,12 @@ interface TreeNodeData {
 
 const TREE: TreeNodeData[] = [
   { id: 'readme', name: 'README.md', type: 'file' },
+  { id: 'experience', name: 'experience.md', type: 'file' },
+  { id: 'resume', name: 'resume.pdf', type: 'file' },
   {
     id: 'projects', name: 'projects', type: 'folder',
     children: PROJECTS.map(p => ({ id: p.id, name: p.filename, type: 'file' as const })),
   },
-  // { id: 'resume', name: 'resume.md', type: 'file' },
   {
     id: 'blog', name: 'blog', type: 'folder',
     children: SORTED_POSTS.map(p => ({ id: p.id, name: p.filename, type: 'file' as const })),
@@ -74,14 +76,16 @@ const SEARCH_INDEX: SearchEntry[] = [
   {
     fileId: 'readme',
     label: 'README.md',
-    detail: 'Peter Yungman — About, Contact',
+    detail: 'About and contact',
     searchText: 'readme.md peter yungman about contact pinned university of florida cs portfolio linkedin github email',
   },
+  { fileId: 'experience', label: 'experience.md', detail: 'Work and school', searchText: ['experience.md work timeline school', ...EXPERIENCE.map(r => r.org + ' ' + r.role)].join(' ').toLowerCase() },
+  { fileId: 'resume', label: 'resume.pdf', detail: 'Résumé', searchText: 'resume.pdf résumé cv download' },
   ...PROJECTS.map(p => ({
     fileId: p.id,
     label: p.filename,
     detail: p.title,
-    searchText: [p.filename, p.title, p.desc, ...p.skills.map(s => s.name)].join(' ').toLowerCase(),
+    searchText: [p.filename, p.title, p.tagline, ...p.stack].join(' ').toLowerCase(),
   })),
   ...SORTED_POSTS.map(p => ({
     fileId: p.id,
@@ -176,6 +180,7 @@ function CommandPalette({ open, onClose, openFile }: {
             results.map((entry, i) => (
               <div
                 key={entry.fileId}
+                ref={i === activeIdx ? el => el?.scrollIntoView({ block: 'nearest' }) : undefined}
                 className={`palette-row${i === activeIdx ? ' active' : ''}`}
                 onClick={() => select(i)}
                 onMouseEnter={() => setActiveIdx(i)}
@@ -192,10 +197,10 @@ function CommandPalette({ open, onClose, openFile }: {
   );
 }
 
-const PINNED_FILES: { id: string; filename: string; desc: string }[] = [
-  { id: 'winging',             filename: 'winging-flights.md',      desc: 'daily flight deal alerts' },
-  { id: 'cybersec-journey',    filename: 'my-cybersec-journey.md',  desc: 'getting into security' },
-  { id: 'financial-algorithm', filename: 'financial-algos.md',      desc: 'trading signals from 10-Ks' },
+const FEATURED: { id: string; image: string; blurb: string }[] = [
+  { id: 'postmark', image: '/postmark/1.jpg', blurb: 'A Roblox story game with eight islands' },
+  { id: 'ask-coil', image: '/askcoil/ote6bfs3wRo.jpg', blurb: 'Tech explainers. One reel hit 62K views' },
+  { id: 'exospace', image: '/exospace/demo.jpg', blurb: 'Control any computer or phone by voice' },
 ];
 
 function ReadmeContent({ openFile }: { openFile: (id: string) => void }) {
@@ -213,119 +218,168 @@ function ReadmeContent({ openFile }: { openFile: (id: string) => void }) {
           />
         </div>
         <div style={{ paddingTop: 8 }}>
-          <div className="profile-name">Peter Yungman</div>
-          <div className="profile-sub">CS @ University of Florida &middot; GPA 4.0</div>
+          <h1 className="profile-name">Peter Yungman</h1>
+          <div className="profile-sub">CS at the University of Florida &middot; Class of 2028 &middot; GPA 4.0</div>
         </div>
       </div>
 
-      <h2>About</h2>
       <p>
-        Hi! I wanted a cool way to display some of my recent projects. If you think any of it's cool too, shoot me a message on LinkedIn. I'm always looking
-        for new projects and ideas to get involved with. If you check out the projects folder you can see a little more about some of the projects
-        I've worked on, and the under the blog folder I have written about some of the things I've worked on recently.
+        I&apos;m a junior studying computer science at UF. This summer I&apos;ll be a software engineering intern at
+        Datadog in New York. Right now I&apos;m doing contract software engineering for Vispero, which makes assistive
+        technology, and last summer I interned with the Chicago Cubs.
       </p>
+      <p>
+        On the side I made a Roblox game called Postmark Isles, and I run Ask Coil, a channel of short videos about how
+        everyday tech works. If something here looks interesting, email me or message me on LinkedIn.
+      </p>
+
+      <button type="button" className="now-block" onClick={() => openFile('experience')} aria-label="Open my experience timeline">
+        <span><b>next</b> Datadog, software engineering intern, summer 2027</span>
+        <span><b>now</b> Vispero, contract software engineer</span>
+        <span><b>2026</b> Chicago Cubs, software engineering intern</span>
+      </button>
+
+      <h2>Start here</h2>
+      <div className="cards">
+        {FEATURED.map(f => {
+          const p = PROJECTS.find(x => x.id === f.id)!;
+          return (
+            <button type="button" key={f.id} className="card" onClick={() => openFile(f.id)}>
+              <span className="card-img"><Image src={f.image} alt="" fill sizes="(max-width: 768px) 100vw, 260px" /></span>
+              <span className="card-title">{p.title.split(':')[0]}</span>
+              <span className="card-desc">{f.blurb}</span>
+            </button>
+          );
+        })}
+      </div>
 
       <h2>Contact</h2>
       <div className="contact-grid">
-        <a href="https://www.linkedin.com/in/peter-yungman/" target="_blank" rel="noopener noreferrer" className="contact-card">
-          <div className="cc-dot" />
-          <div>
-            <div className="cc-label">linkedin</div>
-            <div className="cc-value">/in/peter-yungman</div>
-          </div>
-        </a>
-        <a href="https://github.com/petery23" target="_blank" rel="noopener noreferrer" className="contact-card">
-          <div className="cc-dot" />
-          <div>
-            <div className="cc-label">github</div>
-            <div className="cc-value">@petery23</div>
-          </div>
-        </a>
-        <a href="mailto:peter.yungman@ufl.edu" className="contact-card">
-          <div className="cc-dot" />
-          <div>
-            <div className="cc-label">email</div>
-            <div className="cc-value">peter.yungman@ufl.edu</div>
-          </div>
-        </a>
-      </div>
-
-      <h2>Pinned</h2>
-      <div className="pinned-section">
-        {PINNED_FILES.map(p => (
-          <div key={p.id} className="pinned-row" onClick={() => openFile(p.id)}>
-            <IconMd />
-            <span className="pinned-name">{p.filename}</span>
-            <span className="pinned-sep">&mdash;</span>
-            <span className="pinned-desc">{p.desc}</span>
-          </div>
+        {[
+          ['linkedin', '/in/peter-yungman', 'https://www.linkedin.com/in/peter-yungman/'],
+          ['github', '@petery23', 'https://github.com/petery23'],
+          ['email', 'peter.yungman@ufl.edu', 'mailto:peter.yungman@ufl.edu'],
+        ].map(([label, value, href]) => (
+          <a key={label} href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer" className="contact-card">
+            <div className="cc-dot" />
+            <div>
+              <div className="cc-label">{label}</div>
+              <div className="cc-value">{value}</div>
+            </div>
+          </a>
         ))}
       </div>
     </div>
   );
 }
 
-function VerticalSkillStack({ skills }: { skills: Skill[] }) {
+function VideoCard({ id, title, image, wide }: { id: string; title: string; image: string; wide?: boolean }) {
+  const [playing, setPlaying] = useState(false);
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      {skills.map(skill => (
-        <div key={skill.name} style={{ display: 'flex', gap: 8, fontSize: 13, lineHeight: 1.6 }}>
-          <span style={{ fontWeight: 600, color: 'var(--text)', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>
-            {skill.name}
-          </span>
-          <span style={{ color: 'var(--muted)' }}>&mdash;</span>
-          <span style={{ color: 'var(--muted)' }}>{skill.description}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function ProjectContent({ project: p }: { project: Project }) {
-  return (
-    <div className="md">
-      <div className="proj-header">
-        {p.image && (
-          <div style={{ width: 48, height: 48, borderRadius: 8, background: '#fff', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 4 }}>
-            <Image src={p.image} alt={p.title} width={40} height={40} style={{ objectFit: 'contain', width: '100%', height: '100%' }} />
-          </div>
-        )}
-        <h1>{p.title}</h1>
-        {p.github && (
-          <a
-            href={p.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '5px 12px',
-              fontSize: 12, fontFamily: 'var(--font-mono)',
-              color: 'var(--muted)',
-              border: '1px solid var(--border)',
-              borderRadius: 5,
-              textDecoration: 'none',
-              transition: 'all 0.15s',
-              marginLeft: 'auto',
-              flexShrink: 0,
-            }}
-            className="github-link"
-          >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-            </svg>
-            View Source
-          </a>
+    <figure className={`video${wide ? ' wide' : ''}${playing ? ' playing' : ''}`}>
+      <div className="video-frame">
+        {playing ? (
+          <iframe src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`} title={title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+        ) : (
+          <button type="button" onClick={() => setPlaying(true)} aria-label={`Play: ${title}`}>
+            <Image src={image} alt="" fill sizes={wide ? '(max-width: 768px) 100vw, 780px' : '220px'} />
+            <span className="play" aria-hidden="true" />
+          </button>
         )}
       </div>
-      <hr className="proj-divider" />
-      <h2>Overview</h2>
-      <p>{p.desc}</p>
-      <h2>Tech Stack</h2>
-      <VerticalSkillStack skills={p.skills} />
+      <figcaption>{title}</figcaption>
+    </figure>
+  );
+}
+
+function ProjectContent({ project: p, openFile }: { project: Project; openFile: (id: string) => void }) {
+  const [shown, setShown] = useState(0);
+  const hero = p.media?.[shown];
+  return (
+    <div className="md proj">
+      <h1>{p.title}</h1>
+      <p className="tagline">{p.tagline}</p>
+      <ul className="meta">{p.meta.map(m => <li key={m}>{m}</li>)}</ul>
+
+      {p.links.length > 0 && (
+        <div className="actions">
+          {p.links.map((l, i) => (
+            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={i === 0 ? 'btn primary' : 'btn'}>{l.label}</a>
+          ))}
+        </div>
+      )}
+
+      {p.highlight && (
+        <a className="highlight" href={p.highlight.href} target="_blank" rel="noopener noreferrer">
+          <Image src={p.highlight.image} alt="" width={108} height={192} />
+          <span className="hl-body">
+            <span className="hl-label">{p.highlight.label}</span>
+            <span className="hl-title">{p.highlight.title}</span>
+            <span className="hl-stats">{p.highlight.stats.map(t => <b key={t}>{t}</b>)}</span>
+            <span className="hl-label">{p.highlight.asOf}</span>
+            <span className="btn primary">{p.highlight.cta}</span>
+          </span>
+        </a>
+      )}
+
+      {hero && (
+        <div className="hero">
+          <Image key={hero.src} src={hero.src} alt={hero.alt} width={1536} height={864} sizes="(max-width: 768px) 100vw, 780px" priority />
+        </div>
+      )}
+      {p.media && p.media.length > 1 && (
+        <div className="thumbs">
+          {p.media.map((m, i) => (
+            <button type="button" key={m.src} className={i === shown ? 'on' : ''} onClick={() => setShown(i)} aria-label={`Show ${m.alt}`} aria-pressed={i === shown}>
+              <Image src={m.src} alt="" width={96} height={54} />
+            </button>
+          ))}
+        </div>
+      )}
+      {p.videos && <div className="videos">{p.videos.map(v => <VideoCard key={v.id} {...v} />)}</div>}
+
+      <h2>What it is</h2>
+      {p.what.map(t => <p key={t}>{t}</p>)}
+
+      {p.how && (
+        <>
+          <h2>{p.how.heading}</h2>
+          {p.how.intro && <p>{p.how.intro}</p>}
+          <ul>{p.how.points.map(t => <li key={t}>{t}</li>)}</ul>
+        </>
+      )}
+
+      <ul className="chips" aria-label="Stack">{p.stack.map(t => <li key={t}>{t}</li>)}</ul>
+      {p.note && <p className="note">{p.note}</p>}
+      {p.writeup && <button type="button" className="btn" onClick={() => openFile(p.writeup!)}>Read the write-up</button>}
     </div>
   );
 }
 
+function ExperienceContent({ openFile }: { openFile: (id: string) => void }) {
+  return (
+    <div className="md">
+      <div className="exp-head">
+        <h1>Experience</h1>
+        <button type="button" className="btn" onClick={() => openFile('resume')}>Résumé</button>
+      </div>
+      <ol className="log">
+        {EXPERIENCE.map((r, i) => (
+          <li key={r.org + r.role} className={r.kind} style={{ '--i': i } as React.CSSProperties}>
+            <span className="node" aria-hidden="true" />
+            <div className="log-row">
+              <span><strong>{r.org}</strong>{r.kind === 'incoming' && <em>incoming</em>}</span>
+              <span className="log-dates">{r.dates}</span>
+            </div>
+            <div className="log-role">{r.role}</div>
+            {r.text && <p>{r.text}</p>}
+            {r.points && <ul>{r.points.map(t => <li key={t}>{t}</li>)}</ul>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 // ─── Accent colors for settings ─────────────────────────────────────────────
 const ACCENTS = [
@@ -352,7 +406,8 @@ function SettingsContent({ accent, setAccent, dark, setDark }: {
         <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 10 }}>Accent color</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {ACCENTS.map(a => (
-            <div
+            <button type="button"
+              aria-pressed={accent === a.color}
               key={a.color}
               onClick={() => setAccent(a.color)}
               style={{
@@ -366,7 +421,7 @@ function SettingsContent({ accent, setAccent, dark, setDark }: {
             >
               <div style={{ width: 12, height: 12, borderRadius: '50%', background: a.color, flexShrink: 0 }} />
               <span style={{ fontSize: 12.5, fontFamily: 'var(--font-mono)', color: 'var(--text)' }}>{a.label}</span>
-            </div>
+            </button>
           ))}
         </div>
       </div>
@@ -375,7 +430,8 @@ function SettingsContent({ accent, setAccent, dark, setDark }: {
         <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 10 }}>Color theme</div>
         <div style={{ display: 'flex', gap: 8 }}>
           {[{ label: 'Light', val: false }, { label: 'Dark', val: true }].map(opt => (
-            <div
+            <button type="button"
+              aria-pressed={dark === opt.val}
               key={opt.label}
               onClick={() => setDark(opt.val)}
               style={{
@@ -387,7 +443,7 @@ function SettingsContent({ accent, setAccent, dark, setDark }: {
                 fontWeight: dark === opt.val ? 500 : 400,
                 transition: 'all 0.12s',
               }}
-            >{opt.label}</div>
+            >{opt.label}</button>
           ))}
         </div>
       </div>
@@ -403,11 +459,16 @@ interface FileMeta {
 
 const FILES: Record<string, FileMeta> = {
   readme:   { name: 'README.md', crumb: ['README.md'] },
-  resume:   { name: 'resume.md', crumb: ['resume.md'] },
+  experience: { name: 'experience.md', crumb: ['experience.md'] },
+  resume:   { name: 'resume.pdf', crumb: ['resume.pdf'] },
   settings: { name: 'Settings',  crumb: ['Settings'] },
   ...Object.fromEntries(PROJECTS.map(p => [p.id, { name: p.filename, crumb: ['projects', p.filename] }])),
   ...Object.fromEntries(SORTED_POSTS.map(p => [p.id, { name: p.filename, crumb: ['blog', p.filename] }])),
 };
+
+// Shareable addresses, e.g. #/projects/postmark-isles
+const slug = (id: string) => FILES[id].crumb.join('/').replace(/\.(md|pdf)$/, '');
+const idFromHash = (hash: string) => Object.keys(FILES).find(id => `#/${slug(id)}` === hash);
 
 // ─── Tree node component ────────────────────────────────────────────────────
 function TreeNode({ node, depth, activeTab, openFile, expanded, toggleFolder }: {
@@ -424,11 +485,11 @@ function TreeNode({ node, depth, activeTab, openFile, expanded, toggleFolder }: 
   if (node.type === 'folder') {
     return (
       <>
-        <div className="tree-row" style={{ paddingLeft: `${depth * 12 + 6}px` }} onClick={() => toggleFolder(node.id)}>
+        <button type="button" className="tree-row" aria-expanded={isOpen} style={{ paddingLeft: `${depth * 12 + 6}px` }} onClick={() => toggleFolder(node.id)}>
           <span className="tree-arrow">{isOpen ? '\u25BE' : '\u25B8'}</span>
           <IconFolder />
           <span className="tree-name">{node.name}</span>
-        </div>
+        </button>
         {isOpen && node.children?.map(c => (
           <TreeNode key={c.id} node={c} depth={depth + 1} activeTab={activeTab}
             openFile={openFile} expanded={expanded} toggleFolder={toggleFolder} />
@@ -438,24 +499,22 @@ function TreeNode({ node, depth, activeTab, openFile, expanded, toggleFolder }: 
   }
 
   return (
-    <div className={`tree-row${isActive ? ' active' : ''}`} style={{ paddingLeft: `${depth * 12 + 6}px` }} onClick={() => openFile(node.id)}>
+    <button type="button" className={`tree-row${isActive ? ' active' : ''}`} style={{ paddingLeft: `${depth * 12 + 6}px` }} onClick={() => openFile(node.id)}>
       <span className="tree-arrow" />
       {node.id === 'dotenv' ? <IconEnv /> : <IconMd />}
       <span className="tree-name">{node.name}</span>
-    </div>
+    </button>
   );
 }
 
 // ─── Main App ───────────────────────────────────────────────────────────────
 export default function VSCodePortfolio() {
-  const [tabs, setTabs] = useState<string[]>(['readme']);
-  const [active, setActive] = useState<string | null>('readme');
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [active, setActive] = useState('readme');
+  const [expanded, setExpanded] = useState<Set<string>>(new Set(['projects', 'blog']));
   const [accent, setAccentState] = useState('#8957e5');
   const [dark, setDarkState] = useState(true);
   const [time, setTime] = useState<Date>(new Date());
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [dragTab, setDragTab] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const setAccent = (c: string) => {
@@ -495,36 +554,27 @@ export default function VSCodePortfolio() {
       window.open('https://www.linkedin.com/in/peter-yungman/', '_blank', 'noopener,noreferrer');
       return;
     }
-    setTabs([id]);
+    if (id === active) return;
     setActive(id);
+    window.history.pushState(null, '', id === 'readme' ? window.location.pathname : `#/${slug(id)}`);
   };
+
+  useEffect(() => {
+    const read = () => setActive(idFromHash(window.location.hash) ?? 'readme');
+    read();
+    window.addEventListener('popstate', read);
+    window.addEventListener('hashchange', read);
+    return () => {
+      window.removeEventListener('popstate', read);
+      window.removeEventListener('hashchange', read);
+    };
+  }, []);
 
   const toggleFolder = (id: string) => setExpanded(prev => {
     const s = new Set(prev);
     if (s.has(id)) s.delete(id); else s.add(id);
     return s;
   });
-
-  const onTabDragStart = (id: string, e: React.DragEvent) => {
-    setDragTab(id);
-    e.dataTransfer.effectAllowed = 'move';
-  };
-
-  const onTabDragOver = (id: string, e: React.DragEvent) => {
-    e.preventDefault();
-    if (!dragTab || dragTab === id) return;
-    setTabs(prev => {
-      const from = prev.indexOf(dragTab);
-      const to = prev.indexOf(id);
-      if (from === -1 || to === -1) return prev;
-      const next = [...prev];
-      next.splice(from, 1);
-      next.splice(to, 0, dragTab);
-      return next;
-    });
-  };
-
-  const onTabDragEnd = () => setDragTab(null);
 
   const onBreadcrumbClick = (segment: string) => {
     const folder = TREE.find(n => n.type === 'folder' && n.name === segment);
@@ -537,17 +587,17 @@ export default function VSCodePortfolio() {
     }
   };
 
-  const meta = active ? FILES[active] : null;
+  const meta = FILES[active];
   const timeStr = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   const renderContent = () => {
-    if (!active || !meta) return null;
     switch (active) {
       case 'readme': return <ReadmeContent openFile={openFile} />;
+      case 'experience': return <ExperienceContent openFile={openFile} />;
       case 'settings': return <SettingsContent accent={accent} setAccent={setAccent} dark={dark} setDark={setDark} />;
       default: {
         const project = PROJECTS.find(p => p.id === active);
-        if (project) return <ProjectContent project={project} />;
+        if (project) return <ProjectContent key={project.id} project={project} openFile={openFile} />;
         const post = SORTED_POSTS.find(p => p.id === active);
         if (post) {
           const Content = post.content;
@@ -569,7 +619,7 @@ export default function VSCodePortfolio() {
       {/* Title bar */}
       <div className="titlebar">
         <div className="traffic-lights">
-          <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#ff5f57', cursor: 'pointer' }} onClick={() => window.close()} />
+          <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#ff5f57' }} />
           <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#febc2e' }} />
           <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#28c840' }} />
         </div>
@@ -581,29 +631,34 @@ export default function VSCodePortfolio() {
           </svg>
         </button>
         <div className="titlebar-title">
-          {meta ? `${meta.name} \u2014 peter-yungman` : 'peter-yungman'}
+          {`${meta.name} \u2014 peter-yungman`}
         </div>
         <div style={{ width: 52 }} />
       </div>
 
       {/* Activity bar */}
       <div className="activity-bar">
-        <div className="act-icon active" title="Explorer">
+        <button type="button" className={`act-icon${active === 'experience' ? '' : ' active'}`} title="Explorer" aria-label="Explorer" onClick={() => openFile('readme')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
           </svg>
-        </div>
-        <div className="act-icon" title="Search (Ctrl+K)" onClick={() => setPaletteOpen(true)}>
+        </button>
+        <button type="button" className="act-icon" title="Search (Ctrl+K)" aria-label="Search" onClick={() => setPaletteOpen(true)}>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.35-4.35" />
           </svg>
-        </div>
-        <div className="act-icon bottom" title="Settings" onClick={() => openFile('settings')}>
+        </button>
+        <button type="button" className={`act-icon${active === 'experience' ? ' active' : ''}`} title="Experience" aria-label="Experience" onClick={() => openFile('experience')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <circle cx="7" cy="5" r="2.5" /><circle cx="7" cy="19" r="2.5" /><circle cx="17" cy="9" r="2.5" /><path d="M7 7.5v9M17 11.5c0 4-6 3-10 5" />
+          </svg>
+        </button>
+        <button type="button" className="act-icon bottom" title="Settings" aria-label="Settings" onClick={() => openFile('settings')}>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <circle cx="12" cy="12" r="3" />
             <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" />
           </svg>
-        </div>
+        </button>
       </div>
 
       {/* Drawer overlay — mobile only */}
@@ -625,23 +680,10 @@ export default function VSCodePortfolio() {
       {/* Editor */}
       <div className="editor-area">
         <div className="tab-bar">
-          {tabs.map(id => {
-            const f = FILES[id];
-            return (
-              <div
-                key={id}
-                className={`tab${active === id ? ' active' : ''}${dragTab === id ? ' dragging' : ''}`}
-                onClick={() => setActive(id)}
-                draggable
-                onDragStart={e => onTabDragStart(id, e)}
-                onDragOver={e => onTabDragOver(id, e)}
-                onDragEnd={onTabDragEnd}
-              >
-                <IconMd />
-                {f?.name}
-              </div>
-            );
-          })}
+          <div key={active} className="tab active">
+            <IconMd />
+            {meta.name}
+          </div>
         </div>
 
         {meta && (
@@ -659,29 +701,21 @@ export default function VSCodePortfolio() {
           </div>
         )}
 
-        {active && meta ? (
-          active === 'resume' ? (
-            <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-              <iframe
-                src="/Peter_Yungman_Resume.pdf"
-                title="Resume"
-                style={{ flex: 1, width: '100%', border: 'none' }}
-              />
+        {active === 'resume' ? (
+          <div key={active} className="resume">
+            <div className="resume-bar">
+              <span>Updated December 2026</span>
+              <a className="btn primary" href="/Peter_Yungman_Resume.pdf" download>Download PDF</a>
             </div>
-          ) : (
-            <div className="editor-scroll">
-              {renderContent()}
-            </div>
-          )
+            <iframe src="/Peter_Yungman_Resume.pdf#navpanes=0&view=FitH" title="Résumé" />
+            {/* Phones can't show a PDF inside a page, so they get a picture that opens it */}
+            <a className="resume-img" href="/Peter_Yungman_Resume.pdf" target="_blank" rel="noopener noreferrer">
+              <img src="/resume.png" alt="Peter Yungman's résumé. Opens the PDF." />
+            </a>
+          </div>
         ) : (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 12, color: 'var(--muted)' }}>
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--border)" strokeWidth="0.8">
-              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-              <line x1="16" y1="13" x2="8" y2="13" />
-              <line x1="16" y1="17" x2="8" y2="17" />
-            </svg>
-            <p style={{ fontSize: 12, fontFamily: 'var(--font-mono)' }}>select a file to open it</p>
+          <div key={active} className="editor-scroll">
+            {renderContent()}
           </div>
         )}
       </div>
@@ -697,10 +731,11 @@ export default function VSCodePortfolio() {
           </svg>
           main
         </a>
-        <span className="s-item">
-          {meta?.name ?? 'no file open'}
+        <span className="s-item s-file">
+          {meta.name}
         </span>
-        <span className="s-item right">Markdown</span>
+        <button type="button" className="s-item s-link s-next" onClick={() => openFile('experience')}>next: Datadog, summer 2027</button>
+        <span className="s-item right">{active === 'resume' ? 'PDF' : 'Markdown'}</span>
         <span className="s-item">UTF-8</span>
         <span className="s-item">{timeStr}</span>
       </div>

@@ -280,7 +280,7 @@ function ReadmeContent({ openFile }: { openFile: (id: string) => void }) {
           const p = PROJECTS.find(x => x.id === f.id)!;
           return (
             <button type="button" key={f.id} className="card" onClick={() => openFile(f.id)}>
-              <span className="card-img"><Image src={f.image} alt="" fill sizes="(max-width: 768px) 100vw, 260px" /></span>
+              <span className="card-img"><Image src={f.image} alt="" fill loading="eager" sizes="(max-width: 600px) 100vw, 260px" /></span>
               <span className="card-title">{p.title.split(':')[0]}</span>
               <span className="card-desc">{f.blurb}</span>
             </button>

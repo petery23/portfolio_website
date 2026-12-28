@@ -6,8 +6,7 @@ export interface Project {
   meta: string[];
   links: { label: string; href: string }[]; // first one is the primary button
   media?: { src: string; alt: string }[]; // first is the large picture, rest are thumbnails
-  videos?: { id: string; title: string; image: string; wide?: boolean }[]; // YouTube ids, loaded on click
-  highlight?: { label: string; title: string; stats: string[]; asOf: string; image: string; href: string; cta: string };
+  videos?: { id: string; title: string; image: string; wide?: boolean; top?: { stats: string[]; asOf: string; href: string } }[]; // YouTube ids, loaded on click
   what: string[];
   how?: { heading: string; intro?: string; points: string[] };
   note?: string;
@@ -29,16 +28,11 @@ export const PROJECTS: Project[] = [
       { label: 'Instagram', href: 'https://www.instagram.com/ask.coil/' },
       { label: 'Facebook', href: 'https://www.facebook.com/askcoil' },
     ],
-    highlight: {
-      label: 'Most watched so far',
-      title: 'One habit makes your passwords far harder to guess',
-      stats: ['62K views', '300+ likes'],
-      asOf: 'on Facebook, as of December 28, 2026',
-      image: '/askcoil/password-reel.jpg',
-      href: 'https://www.facebook.com/reel/1704647414351001',
-      cta: 'Watch the reel',
-    },
     videos: [
+      {
+        id: '1rqhlrS-1v0', title: 'One habit makes your passwords far harder to guess', image: '/askcoil/password-reel.jpg',
+        top: { stats: ['62K views', '300+ likes'], asOf: 'on Facebook, December 28, 2026', href: 'https://www.facebook.com/reel/1704647414351001' },
+      },
       { id: 'ote6bfs3wRo', title: 'How a 3D printer builds a solid part from one line', image: '/askcoil/ote6bfs3wRo.jpg' },
       { id: 'CLNT2CR0OzA', title: 'How your phone feels a fall', image: '/askcoil/CLNT2CR0OzA.jpg' },
       { id: 'QYqMFHzIrgc', title: 'How your phone keyboard picks a letter when you miss', image: '/askcoil/QYqMFHzIrgc.jpg' },

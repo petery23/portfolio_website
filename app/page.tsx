@@ -311,7 +311,7 @@ function ReadmeContent({ openFile }: { openFile: (id: string) => void }) {
 
 // Counts up to the real number, such as "62K views". Screen readers get the finished text.
 function CountUp({ text, go }: { text: string; go: boolean }) {
-  const [, digits, rest] = text.match(/^(\d+)(.*)$/)!;
+  const [, digits, unit, label] = text.match(/^(\d+)(\S*) (.*)$/)!;
   const goal = Number(digits);
   const [n, setN] = useState(goal);
   useEffect(() => {
@@ -328,10 +328,11 @@ function CountUp({ text, go }: { text: string; go: boolean }) {
     return () => { cancelAnimationFrame(frame); setN(goal); };
   }, [go, goal]);
   return (
-    <b>
+    <span className="count">
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true"><span className="count-num" style={{ minWidth: `${digits.length}ch` }}>{n}</span>{rest}</span>
-    </b>
+      <b aria-hidden="true">{n}{unit}</b>
+      <span aria-hidden="true">{label}</span>
+    </span>
   );
 }
 

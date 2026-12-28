@@ -31,7 +31,7 @@ export const PROJECTS: Project[] = [
     videos: [
       {
         id: '1rqhlrS-1v0', title: 'One habit makes your passwords far harder to guess', image: '/askcoil/password-reel.jpg',
-        top: { stats: ['62K views', '300+ likes'], asOf: 'on Facebook, December 28, 2026', href: 'https://www.facebook.com/reel/1704647414351001' },
+        top: { stats: ['62K views', '300+ likes'], asOf: 'On Facebook, December 2026', href: 'https://www.facebook.com/reel/1704647414351001' },
       },
       { id: 'ote6bfs3wRo', title: 'How a 3D printer builds a solid part from one line', image: '/askcoil/ote6bfs3wRo.jpg' },
       { id: 'CLNT2CR0OzA', title: 'How your phone feels a fall', image: '/askcoil/CLNT2CR0OzA.jpg' },

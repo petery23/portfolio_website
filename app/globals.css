@@ -468,7 +468,6 @@ body.dark .tree-row.active { color: #fff; }
 body.dark { --muted: #9d9d9d; }
 body.dark .md a:not(.btn):not(.highlight):not(.contact-card), body.dark .md a.btn:not(.primary), body.dark .log-row em { color: color-mix(in srgb, var(--accent) 60%, white); }
 
-.video.playing:not(.wide) { grid-column: 1 / -1; max-width: 340px; }
 @media (max-width: 768px) {
   .vscode-app { grid-template-columns: minmax(0, 1fr); }
   .statusbar .s-file { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -576,3 +575,30 @@ body.dark .loop li.on b { color: color-mix(in srgb, var(--accent) 60%, white); }
 }
 @media (prefers-reduced-motion: no-preference) { .loop-letter { transition: left 0.7s ease, top 0.7s ease; } }
 @media (max-width: 360px) { .md .loop-foot p { min-height: 95px; } }
+
+/* Reels open on top of the page */
+.player { margin: auto; padding: 4px; border: 0; background: none; max-width: none; max-height: none; }
+.player::backdrop { background: rgba(0, 0, 0, 0.7); }
+.player-box { width: min(92vw, 400px, calc((100vh - 90px) * 9 / 16)); width: min(92vw, 400px, calc((100dvh - 90px) * 9 / 16)); }
+.player-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: #fff; font-size: 13px; line-height: 1.35; }
+.player-bar span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-bar .btn { flex: 0 0 auto; color: #fff; background: rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.5); }
+.player iframe { display: block; width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 10px; background: #000; }
+@media (max-height: 480px) and (orientation: landscape) {
+  .player-box { display: flex; flex-direction: row-reverse; gap: 12px; width: auto; }
+  .player-bar { flex-direction: column-reverse; align-items: flex-start; justify-content: flex-end; width: 130px; margin: 0; }
+  .player-bar span { white-space: normal; }
+  .player iframe { width: auto; height: calc(100vh - 24px); height: calc(100dvh - 24px); }
+}
+
+/* The most watched reel */
+.hl-pic { position: relative; flex-shrink: 0; overflow: hidden; border-radius: 6px; }
+.hl-num { display: inline-block; text-align: right; }
+.hearts { position: absolute; inset: 0; pointer-events: none; }
+.hearts svg { position: absolute; bottom: 0; width: var(--size); height: var(--size); margin-left: -8px; fill: #ff3b5c; opacity: 0; animation: heart 1.6s ease-out both; animation-delay: calc(var(--i) * 0.16s); }
+@keyframes heart {
+  0% { transform: translateY(100%) scale(0.5); opacity: 0; }
+  15% { transform: translateY(0) scale(1.1); opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(6px, -150px) scale(0.9); opacity: 0; }
+}

@@ -238,8 +238,8 @@ function CommandPalette({ open, onClose, openFile }: {
 }
 
 const FEATURED: { id: string; image: string; blurb: string }[] = [
-  { id: 'postmark', image: '/postmark/1.jpg', blurb: 'A Roblox story game with eight islands' },
   { id: 'ask-coil', image: '/askcoil/ote6bfs3wRo.jpg', blurb: 'Tech explainers. One reel hit 62K views' },
+  { id: 'postmark', image: '/postmark/1.jpg', blurb: 'A Roblox story game with eight islands' },
   { id: 'exospace', image: '/exospace/demo.jpg', blurb: 'Control any computer or phone by voice' },
 ];
 
@@ -309,22 +309,115 @@ function ReadmeContent({ openFile }: { openFile: (id: string) => void }) {
   );
 }
 
+// Wide videos play in place. Upright ones open in a player on top, so the grid never moves.
 function VideoCard({ id, title, image, wide }: { id: string; title: string; image: string; wide?: boolean }) {
   const [playing, setPlaying] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (playing) dialog.current?.showModal();
+  }, [playing]);
+
+  const player = <iframe src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1`} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />;
+
   return (
-    <figure className={`video${wide ? ' wide' : ''}${playing ? ' playing' : ''}`}>
+    <figure className={`video${wide ? ' wide' : ''}`}>
       <div className="video-frame">
-        {playing ? (
-          <iframe src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`} title={title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-        ) : (
-          <button type="button" onClick={() => setPlaying(true)} aria-label={`Play: ${title}`}>
+        {playing && wide ? player : (
+          <button type="button" onClick={e => { e.currentTarget.focus(); setPlaying(true); }} aria-label={`Play: ${title}`}>
             <Image src={image} alt="" fill sizes={wide ? '(max-width: 768px) 100vw, 780px' : '220px'} />
             <span className="play" aria-hidden="true" />
           </button>
         )}
       </div>
       <figcaption>{title}</figcaption>
+      {playing && !wide && (
+        <dialog ref={dialog} className="player" aria-label={title} onClose={() => setPlaying(false)}
+          onKeyDown={e => e.stopPropagation()}
+          onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
+          <div className="player-box">
+            <div className="player-bar">
+              <span>{title}</span>
+              <button type="button" className="btn" onClick={() => dialog.current?.close()}>Close</button>
+            </div>
+            {player}
+          </div>
+        </dialog>
+      )}
     </figure>
+  );
+}
+
+// Counts up to the real number, such as "62K views". Screen readers get the finished text.
+function CountUp({ text, go }: { text: string; go: number }) {
+  const [, digits, rest] = text.match(/^(\d+)(.*)$/)!;
+  const goal = Number(digits);
+  const [n, setN] = useState(goal);
+  useEffect(() => {
+    if (!go) return;
+    let frame = 0;
+    let start = 0;
+    const tick = (now: number) => {
+      start ||= now;
+      const t = Math.min(1, (now - start) / 1500);
+      setN(Math.round(goal * (1 - (1 - t) ** 3)));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(frame); setN(goal); };
+  }, [go, goal]);
+  return (
+    <b>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true"><span className="hl-num" style={{ minWidth: `${digits.length}ch` }}>{n}</span>{rest}</span>
+    </b>
+  );
+}
+
+// The most watched reel. The counts run up and hearts rise once when it comes into view, and again on hover.
+function Highlight({ h }: { h: NonNullable<Project['highlight']> }) {
+  const [go, setGo] = useState(0);
+  const ref = useRef<HTMLAnchorElement>(null);
+  const last = useRef(0);
+
+  const play = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (last.current && performance.now() - last.current < 3500) return; // let the last run finish
+    last.current = performance.now();
+    setGo(g => g + 1);
+  };
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.6) { play(); io.disconnect(); }
+    }, { threshold: 0.6 });
+    io.observe(ref.current!);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <a ref={ref} className="highlight" href={h.href} target="_blank" rel="noopener noreferrer"
+      onPointerEnter={e => { if (e.pointerType === 'mouse') play(); }}>
+      <span className="hl-pic">
+        <Image src={h.image} alt="" width={108} height={192} />
+        {go > 0 && (
+          <span key={go} className="hearts" aria-hidden="true">
+            {[62, 38, 74, 50, 28, 66, 44, 78, 34, 58].map((x, i) => (
+              <svg key={i} viewBox="0 0 24 24" style={{ left: `${x}%`, '--i': i, '--size': `${14 + (i * 5) % 9}px` } as React.CSSProperties}>
+                <path d="M12 21C5 15 2 11.500 2 7.500A5 5 0 0 1 12 6a5 5 0 0 1 10 1.500C22 11.500 19 15 12 21z" />
+              </svg>
+            ))}
+          </span>
+        )}
+      </span>
+      <span className="hl-body">
+        <span className="hl-label">{h.label}</span>
+        <span className="hl-title">{h.title}</span>
+        <span className="hl-stats">{h.stats.map(t => <CountUp key={t} text={t} go={go} />)}</span>
+        <span className="hl-label">{h.asOf}</span>
+        <span className="btn primary">{h.cta}</span>
+      </span>
+    </a>
   );
 }
 
@@ -486,18 +579,7 @@ function ProjectContent({ project: p, openFile }: { project: Project; openFile: 
         </div>
       )}
 
-      {p.highlight && (
-        <a className="highlight" href={p.highlight.href} target="_blank" rel="noopener noreferrer">
-          <Image src={p.highlight.image} alt="" width={108} height={192} />
-          <span className="hl-body">
-            <span className="hl-label">{p.highlight.label}</span>
-            <span className="hl-title">{p.highlight.title}</span>
-            <span className="hl-stats">{p.highlight.stats.map(t => <b key={t}>{t}</b>)}</span>
-            <span className="hl-label">{p.highlight.asOf}</span>
-            <span className="btn primary">{p.highlight.cta}</span>
-          </span>
-        </a>
-      )}
+      {p.highlight && <Highlight h={p.highlight} />}
 
       {hero && (
         <div className="hero">

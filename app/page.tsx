@@ -264,14 +264,13 @@ function ReadmeContent({ openFile }: { openFile: (id: string) => void }) {
       </div>
 
       <p>
-        I&apos;m a junior studying computer science at UF. In summer 2027 I&apos;ll be a software engineering
-        intern at Datadog in New York. Right now I&apos;m doing contract software engineering for Vispero, which makes
-        assistive technology, and in summer 2026 I interned with the Chicago Cubs.
+        I&apos;m a junior studying computer science at UF. Below is what I&apos;m doing now and next, then the
+        projects I&apos;d most like you to see.
       </p>
 
       <button type="button" className="now-block" onClick={() => openFile('experience')} aria-label="Open my experience timeline">
-        <span><b>next</b> Datadog, software engineering intern, summer 2027</span>
-        <span><b>now</b> Vispero, contract software engineer</span>
+        <span><b>next</b> Datadog, software engineering intern in New York, summer 2027</span>
+        <span><b>now</b> Vispero (assistive technology), contract software engineer</span>
         <span><b>now</b> Dream Team Engineering, VP Technology</span>
         <span><b>2026</b> Chicago Cubs, software engineering intern</span>
       </button>
@@ -592,7 +591,7 @@ function TreeNode({ node, depth, activeTab, openFile, expanded, toggleFolder }: 
   if (node.type === 'folder') {
     return (
       <>
-        <button type="button" className="tree-row" aria-expanded={isOpen} style={{ paddingLeft: `${depth * 12 + 6}px` }} onClick={() => toggleFolder(node.id)}>
+        <button type="button" className="tree-row" aria-expanded={isOpen} style={{ paddingLeft: `${depth * 9 + 6}px` }} onClick={() => toggleFolder(node.id)}>
           <span className="tree-arrow">{isOpen ? '\u25BE' : '\u25B8'}</span>
           <IconFolder />
           <span className="tree-name">{node.name}</span>
@@ -606,7 +605,7 @@ function TreeNode({ node, depth, activeTab, openFile, expanded, toggleFolder }: 
   }
 
   return (
-    <button type="button" className={`tree-row${isActive ? ' active' : ''}`} style={{ paddingLeft: `${depth * 12 + 6}px` }} onClick={() => openFile(node.id)}>
+    <button type="button" className={`tree-row${isActive ? ' active' : ''}`} style={{ paddingLeft: `${depth * 9 + 6}px` }} onClick={() => openFile(node.id)}>
       <span className="tree-arrow" />
       <FileIcon id={node.id} />
       <span className="tree-name">{node.name}</span>
@@ -748,7 +747,7 @@ export default function VSCodePortfolio() {
         <div className="titlebar-title">
           {`${meta.name} \u2014 peter-yungman`}
         </div>
-        <div style={{ width: 52 }} />
+        <div className="titlebar-spacer" style={{ width: 52 }} />
       </div>
 
       {/* Activity bar */}

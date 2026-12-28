@@ -43,15 +43,16 @@ export const PROJECTS: Project[] = [
     ],
     how: {
       heading: 'How I built it',
-      intro: "I didn't type most of this code. I directed AI coding agents, Claude Code and Codex, and my job was deciding what to build, writing the tasks and checking what came back.",
+      intro: "I didn't type most of this code. I directed AI coding agents, Claude Code and Codex, and built the loop below so Claude could keep working while I was away. My job was deciding what to build, writing the tasks and checking what came back.",
       points: [
-        'The agents work through a task queue in an unattended loop, and each task gets reviewed before it counts as done.',
+        'A small Python script runs the loop. The session that reviews a task is never the one that built it, and about 3 in 10 reviews sent the work back.',
+        'The queue had 560 finished tasks by the end of December 2026.',
         'The game is written in Luau and synced into Roblox Studio with Rojo, so it lives in a normal git repo.',
         'The game rules have headless tests, so a change can be checked without opening Studio.',
       ],
     },
     note: 'The code is in a private repo. Happy to walk through it.',
-    stack: ['Luau', 'Rojo', 'Roblox Studio', 'Claude Code', 'Codex'],
+    stack: ['Luau', 'Rojo', 'Roblox Studio', 'Python', 'Claude Code', 'Codex'],
   },
   {
     id: 'ask-coil',

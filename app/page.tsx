@@ -395,6 +395,80 @@ function TwitchTrace() {
   );
 }
 
+// One task going round the loop that built Postmark Isles: it fails review once, then passes.
+const LOOP_STAGES = [
+  ['Queue', 'one text file per task'],
+  ['Build', 'a fresh Claude session'],
+  ['Test', 'the script runs the checks'],
+  ['Review', 'a different session'],
+  ['Done', 'saved to git'],
+];
+const LOOP_STEPS = [
+  { at: 0, text: 'A task waits in the queue with a list of pass/fail checks.' },
+  { at: 1, text: 'The loop starts a fresh Claude session to do it.' },
+  { at: 2, text: 'The script runs the tests. If they fail, the task goes back.' },
+  { at: 3, text: 'A different session reviews the work against the list.' },
+  { at: 0, text: 'One check failed, so the task goes back with the reason.' },
+  { at: 1, text: 'A new session reads the reason and fixes it.' },
+  { at: 2, text: 'The tests run again.' },
+  { at: 3, text: 'The reviewer goes through the list again.' },
+  { at: 4, text: 'Approved. The loop saves it and picks up the next task.' },
+];
+
+function TaskLoop() {
+  const last = LOOP_STEPS.length - 1;
+  const [step, setStep] = useState(last);
+  const [running, setRunning] = useState(false);
+  const [pressed, setPressed] = useState(false); // read the steps aloud only once someone asks for them
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.6) { setStep(0); setRunning(true); io.disconnect(); }
+    }, { threshold: 0.6 });
+    io.observe(ref.current!);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!running) return;
+    if (step === last) { setRunning(false); return; }
+    const t = setTimeout(() => setStep(step + 1), 1700);
+    return () => clearTimeout(t);
+  }, [running, step, last]);
+
+  const press = () => {
+    if (!running && step === last) setStep(0);
+    setRunning(!running);
+    setPressed(true);
+  };
+
+  const { at, text } = LOOP_STEPS[step];
+  return (
+    <div ref={ref} className="loop" style={{ '--at': at } as React.CSSProperties}>
+      <div className="loop-map">
+        <ol>
+          {LOOP_STAGES.map(([name, detail], i) => (
+            <li key={name} className={i === at ? 'on' : ''} aria-current={i === at ? 'step' : undefined}>
+              <b>{name}</b>
+              <span>{detail}</span>
+            </li>
+          ))}
+        </ol>
+        <svg className="loop-letter" viewBox="0 0 24 17" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="15" rx="2" /><path d="M2 3l10 7 10-7" />
+        </svg>
+        <div className={`loop-back${step === 4 ? ' on' : ''}`}><span>sent back<i> with the reason</i></span></div>
+      </div>
+      <div className="loop-foot">
+        <p aria-live={pressed ? 'polite' : 'off'}>{text}</p>
+        <button type="button" className="btn" onClick={press}>{running ? 'Pause' : step === last ? 'Run it again' : 'Continue'}</button>
+      </div>
+    </div>
+  );
+}
+
 function ProjectContent({ project: p, openFile }: { project: Project; openFile: (id: string) => void }) {
   const [shown, setShown] = useState(0);
   const hero = p.media?.[shown];
@@ -448,6 +522,7 @@ function ProjectContent({ project: p, openFile }: { project: Project; openFile: 
         <>
           <h2>{p.how.heading}</h2>
           {p.how.intro && <p>{p.how.intro}</p>}
+          {p.id === 'postmark' && <TaskLoop />}
           {p.id === 'exospace' && <ModelRace />}
           {p.id === 'train-of-four' && <TwitchTrace />}
           <ul>{p.how.points.map(t => <li key={t}>{t}</li>)}</ul>
@@ -612,6 +687,85 @@ function TreeNode({ node, depth, activeTab, openFile, expanded, toggleFolder }: 
   );
 }
 
+// The small overview at the right edge: one bar per line of text, one block per picture.
+// It only repeats what the scrollbar does, so it is hidden from screen readers.
+type Mark = { x: number; y: number; w: number; h: number; kind: string };
+const MAP_WIDTH = 76;
+
+function Minimap({ scroller, line }: { scroller: React.RefObject<HTMLDivElement | null>; line: React.RefObject<HTMLSpanElement | null> }) {
+  const [marks, setMarks] = useState<Mark[]>([]);
+  const [view, setView] = useState({ top: 0, height: 0 });
+  const box = useRef<HTMLDivElement>(null);
+  const scale = useRef(0.1);
+
+  useEffect(() => {
+    const el = scroller.current;
+    const content = el?.firstElementChild;
+    if (!el || !content) return;
+
+    const place = () => {
+      setView({ top: el.scrollTop * scale.current, height: el.clientHeight * scale.current });
+      const room = el.scrollHeight - el.clientHeight;
+      const lines = Math.round(el.scrollHeight / 24);
+      const ln = room > 0 ? 1 + Math.round(Math.min(1, Math.max(0, el.scrollTop / room)) * (lines - 1)) : 1;
+      if (line.current) line.current.textContent = `Ln ${ln}`;
+    };
+
+    const measure = () => {
+      if (box.current?.clientWidth) {
+        const origin = el.getBoundingClientRect();
+        const k = Math.min(MAP_WIDTH / (content.clientWidth + 56), box.current.clientHeight / el.scrollHeight);
+        scale.current = k;
+        const found: Mark[] = [];
+        const add = (r: DOMRect, kind: string) => {
+          if (r.width < 2 || r.height < 2) return;
+          found.push({ x: (r.left - origin.left) * k, y: (r.top - origin.top + el.scrollTop) * k, w: r.width * k, h: r.height * k, kind });
+        };
+        content.querySelectorAll('img').forEach(img => add(img.getBoundingClientRect(), 'pic'));
+        const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (!node.textContent?.trim()) continue;
+          const kind = node.parentElement?.closest('h1, h2, h3') ? 'head' : node.parentElement?.closest('a') ? 'link' : 'text';
+          range.selectNodeContents(node);
+          for (const r of range.getClientRects()) add(r, kind);
+        }
+        setMarks(found);
+      }
+      place();
+    };
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    ro.observe(content);
+    el.addEventListener('scroll', place, { passive: true });
+    return () => { ro.disconnect(); el.removeEventListener('scroll', place); };
+  }, [scroller, line]);
+
+  const jump = (e: React.PointerEvent, smooth: boolean) => {
+    const el = scroller.current;
+    if (!el) return;
+    const y = (e.clientY - e.currentTarget.getBoundingClientRect().top) / scale.current;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ top: y - el.clientHeight / 2, behavior: smooth && !calm ? 'smooth' : 'instant' });
+  };
+
+  return (
+    <div ref={box} className="minimap" aria-hidden="true"
+      onPointerDown={e => { if (e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); jump(e, true); } }}
+      onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) jump(e, false); }}>
+      <svg>
+        {marks.map((m, i) => (
+          <rect key={i} className={m.kind} x={m.x} width={m.w}
+            y={m.kind === 'pic' ? m.y : m.y + m.h * 0.2} height={m.kind === 'pic' ? m.h : Math.max(1, m.h * 0.6)} />
+        ))}
+      </svg>
+      <div className="minimap-view" style={{ top: view.top, height: view.height }} />
+    </div>
+  );
+}
+
 // ─── Main App ───────────────────────────────────────────────────────────────
 export default function VSCodePortfolio() {
   const [active, setActive] = useState('readme');
@@ -622,6 +776,8 @@ export default function VSCodePortfolio() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLSpanElement>(null);
 
   const setAccent = (c: string) => {
     setAccentState(c);
@@ -827,8 +983,11 @@ export default function VSCodePortfolio() {
             </a>
           </div>
         ) : (
-          <div key={active} className="editor-scroll">
-            {renderContent()}
+          <div key={active} className="editor-body">
+            <div ref={scrollRef} className="editor-scroll">
+              {renderContent()}
+            </div>
+            <Minimap scroller={scrollRef} line={lineRef} />
           </div>
         )}
       </main>
@@ -849,6 +1008,7 @@ export default function VSCodePortfolio() {
         </span>
         <button type="button" className="s-item s-link s-next" onClick={() => openFile('experience')}>next: Datadog, summer 2027</button>
         <span className="s-item right">{active === 'resume' ? 'PDF' : 'Markdown'}</span>
+        {active !== 'resume' && <span ref={lineRef} className="s-item s-line">Ln 1</span>}
         <span className="s-item">UTF-8</span>
         <span className="s-item">{timeStr}</span>
       </div>

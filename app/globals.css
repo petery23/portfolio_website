@@ -525,3 +525,54 @@ main:focus { outline: none; }
 .md .trace .note { margin: 8px 0 0; font-size: 12px; }
 @media (prefers-reduced-motion: no-preference) { .trace polyline { animation: trace 2s linear; } }
 @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Minimap and line number (wide screens only) */
+.editor-body { flex: 1; display: flex; min-height: 0; }
+.editor-body .editor-scroll { min-width: 0; }
+.minimap { display: none; position: relative; flex: 0 0 84px; overflow: hidden; border-left: 1px solid var(--border); cursor: pointer; touch-action: none; }
+.minimap svg { display: block; width: 100%; height: 100%; }
+.minimap rect { fill: var(--muted); opacity: 0.55; }
+.minimap .head { fill: var(--text); opacity: 0.9; }
+.minimap .link { fill: var(--accent); opacity: 0.9; }
+.minimap .pic { opacity: 0.3; }
+.minimap-view { position: absolute; left: 0; right: 0; background: var(--muted); opacity: 0.16; pointer-events: none; }
+.minimap:hover .minimap-view { opacity: 0.28; }
+.s-line { display: none; min-width: 6ch; }
+@media (min-width: 1100px) { .minimap { display: block; } .s-line { display: flex; } }
+
+/* Postmark Isles: one task going round the loop */
+.loop { border: 1px solid var(--border); border-radius: 6px; background: var(--sidebar); padding: 16px 14px 12px; margin: 4px 0 18px; font: 12.5px var(--font-mono); }
+.loop-map { position: relative; }
+.md .loop ol { display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; margin: 0; padding: 0; }
+.md .loop li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; padding: 34px 4px 0; text-align: center; font-size: 12.5px; line-height: 1.4; }
+.loop li b { font-weight: 600; }
+.loop li.on b { color: var(--accent); }
+body.dark .loop li.on b { color: color-mix(in srgb, var(--accent) 60%, white); }
+.loop li span { color: var(--muted); font-size: 11.5px; }
+.loop li::before { content: ''; position: absolute; top: 11px; left: 50%; width: 100%; border-top: 2px solid var(--border); }
+.loop li:last-child::before { display: none; }
+.loop li::after { content: ''; position: absolute; top: 7px; left: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.loop-letter { position: absolute; top: 2px; left: calc((var(--at) + 0.5) * 20% - 14px); width: 28px; height: 20px; }
+.loop-letter rect { fill: var(--accent); }
+.loop-letter path { fill: none; stroke: #fff; stroke-width: 1.5; }
+.loop-back { height: 14px; margin: 10px 30% 14px 10%; border: 2px dashed var(--border); border-top: 0; border-radius: 0 0 8px 8px; text-align: center; color: var(--muted); font-size: 11.5px; }
+.loop-back span { position: relative; top: 5px; padding: 0 8px; background: var(--sidebar); }
+.loop-back i { font-style: normal; }
+.loop-back.on { border-color: var(--accent); color: var(--text); }
+.loop-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+.md .loop-foot p { margin: 0; font: 12.5px/1.5 var(--font-mono); }
+.loop-foot .btn { flex: 0 0 auto; min-width: 124px; }
+@media (max-width: 600px) {
+  .md .loop ol { grid-template-columns: 1fr; grid-auto-rows: 48px; }
+  .md .loop li { align-items: flex-start; justify-content: center; text-align: left; padding: 0 40px 0 42px; }
+  .loop li::before { top: 50%; left: 13px; width: 0; height: 100%; border-top: 0; border-left: 2px solid var(--border); }
+  .loop li::after { top: calc(50% - 5px); left: 9px; }
+  .loop-letter { left: 0; top: calc((var(--at) + 0.5) * 48px - 10px); }
+  .loop-back { position: absolute; right: 0; top: 24px; width: 22px; height: 144px; margin: 0; border: 2px dashed var(--border); border-left: 0; border-radius: 0 8px 8px 0; }
+  .loop-back span { position: absolute; top: 50%; left: auto; right: -9px; padding: 6px 0; writing-mode: vertical-rl; transform: translateY(-50%); white-space: nowrap; font-size: 10.5px; }
+  .md .loop-foot { margin-top: 10px; }
+  .loop-back i { display: none; }
+  .md .loop-foot p { min-height: 57px; }
+}
+@media (prefers-reduced-motion: no-preference) { .loop-letter { transition: left 0.7s ease, top 0.7s ease; } }
+@media (max-width: 360px) { .md .loop-foot p { min-height: 95px; } }

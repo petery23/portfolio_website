@@ -22,9 +22,9 @@ export const EXPERIENCE: Role[] = [
   {
     org: 'Chicago Cubs', role: 'Software Engineering Intern', dates: 'May to Aug 2026', kind: 'work',
     points: [
-      'Built search over 20,000+ scouting reports, so analysts could ask questions in plain English, and connected it to ChatGPT.',
+      'Built search over 20,000+ scouting reports, so analysts could ask questions in plain English, and connected it to ChatGPT. More than 30 analysts used it.',
       'Cut the runtime of a data pipeline by 91% by rewriting its Redshift queries.',
-      'Shipped a React dashboard covering 150+ position players.',
+      'Built a React dashboard covering 150+ position players.',
     ],
   },
   { org: 'Dream Team Engineering', role: 'Team captain, Train of Four', dates: 'Jan 2026 to now', kind: 'work', text: "I lead the team building an Android app that uses the phone's camera to measure muscle twitches, which is how anesthesiologists check whether a muscle relaxant has worn off. I designed the OpenCV pipeline that cancels out camera shake and picks out each twitch. It's still in development." },

@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 	title: 'Peter Yungman',
 	description,
 	openGraph: { title: 'Peter Yungman', description, url: '/', siteName: 'Peter Yungman', locale: 'en_US', type: 'website' },
-	twitter: { card: 'summary', title: 'Peter Yungman', description },
+	twitter: { card: 'summary_large_image', title: 'Peter Yungman', description },
 	icons: { icon: '/favicon.png' },
 };
 

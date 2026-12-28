@@ -39,6 +39,31 @@ function IconMd() {
   );
 }
 
+function IconPdf() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0 }}>
+      <path d="M4 1h5.5L13 4.5V15H4V1z" fill="#ffd9d6" stroke="#f0aaa5" strokeWidth="0.8" />
+      <path d="M9.5 1v3.5H13" fill="none" stroke="#f0aaa5" strokeWidth="0.8" />
+      <text x="4.4" y="12" fontSize="4.5" fill="#a40e26" fontFamily="monospace" fontWeight="700">PDF</text>
+    </svg>
+  );
+}
+
+function IconSettings() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" style={{ flexShrink: 0 }}>
+      <path d="M2 5h6M12 5h2M2 11h2M8 11h6" /><circle cx="10" cy="5" r="1.8" /><circle cx="6" cy="11" r="1.8" />
+    </svg>
+  );
+}
+
+function FileIcon({ id }: { id: string }) {
+  if (id === 'dotenv') return <IconEnv />;
+  if (id === 'resume') return <IconPdf />;
+  if (id === 'settings') return <IconSettings />;
+  return <IconMd />;
+}
+
 // ─── File tree structure ────────────────────────────────────────────────────
 interface TreeNodeData {
   id: string;
@@ -133,6 +158,23 @@ function CommandPalette({ open, onClose, openFile }: {
 
   useEffect(() => { setActiveIdx(0); }, [results]);
 
+  // While open: Escape closes from anywhere, Tab stays on the search box, and closing gives focus back
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const before = document.activeElement as HTMLElement | null;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeRef.current();
+      if (e.key === 'Tab') { e.preventDefault(); inputRef.current?.focus(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      before?.focus();
+    };
+  }, [open]);
+
   const select = (idx: number) => {
     if (results[idx]) {
       openFile(results[idx].fileId);
@@ -154,9 +196,6 @@ function CommandPalette({ open, onClose, openFile }: {
         e.preventDefault();
         select(activeIdx);
         break;
-      case 'Escape':
-        onClose();
-        break;
     }
   };
 
@@ -164,10 +203,11 @@ function CommandPalette({ open, onClose, openFile }: {
 
   return (
     <div className="palette-backdrop" onClick={onClose}>
-      <div className="palette" onClick={e => e.stopPropagation()}>
+      <div className="palette" role="dialog" aria-modal="true" aria-label="Search files" onClick={e => e.stopPropagation()}>
         <input
           ref={inputRef}
           className="palette-input"
+          aria-label="Search files by name"
           placeholder="Search files by name..."
           value={query}
           onChange={e => setQuery(e.target.value)}
@@ -185,7 +225,7 @@ function CommandPalette({ open, onClose, openFile }: {
                 onClick={() => select(i)}
                 onMouseEnter={() => setActiveIdx(i)}
               >
-                {entry.fileId === 'dotenv' ? <IconEnv /> : <IconMd />}
+                <FileIcon id={entry.fileId} />
                 <span className="palette-label">{entry.label}</span>
                 <span className="palette-detail">{entry.detail}</span>
               </div>
@@ -224,18 +264,15 @@ function ReadmeContent({ openFile }: { openFile: (id: string) => void }) {
       </div>
 
       <p>
-        I&apos;m a junior studying computer science at UF. This summer I&apos;ll be a software engineering intern at
-        Datadog in New York. Right now I&apos;m doing contract software engineering for Vispero, which makes assistive
-        technology, and last summer I interned with the Chicago Cubs.
-      </p>
-      <p>
-        On the side I made a Roblox game called Postmark Isles, and I run Ask Coil, a channel of short videos about how
-        everyday tech works. If something here looks interesting, email me or message me on LinkedIn.
+        I&apos;m a junior studying computer science at UF. In summer 2027 I&apos;ll be a software engineering
+        intern at Datadog in New York. Right now I&apos;m doing contract software engineering for Vispero, which makes
+        assistive technology, and in summer 2026 I interned with the Chicago Cubs.
       </p>
 
       <button type="button" className="now-block" onClick={() => openFile('experience')} aria-label="Open my experience timeline">
         <span><b>next</b> Datadog, software engineering intern, summer 2027</span>
         <span><b>now</b> Vispero, contract software engineer</span>
+        <span><b>now</b> Dream Team Engineering, VP Technology</span>
         <span><b>2026</b> Chicago Cubs, software engineering intern</span>
       </button>
 
@@ -254,6 +291,7 @@ function ReadmeContent({ openFile }: { openFile: (id: string) => void }) {
       </div>
 
       <h2>Contact</h2>
+      <p>If something here looks interesting, email me or message me on LinkedIn.</p>
       <div className="contact-grid">
         {[
           ['linkedin', '/in/peter-yungman', 'https://www.linkedin.com/in/peter-yungman/'],
@@ -289,6 +327,48 @@ function VideoCard({ id, title, image, wide }: { id: string; title: string; imag
       </div>
       <figcaption>{title}</figcaption>
     </figure>
+  );
+}
+
+// The two-model race from ExoSpace. It ends on the finished picture, so it still reads with motion off.
+function ModelRace() {
+  const [sure, setSure] = useState(true);
+  const [round, setRound] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setSeen(true); io.disconnect(); }
+    }, { threshold: 0.6 });
+    io.observe(ref.current!);
+    return () => io.disconnect();
+  }, []);
+
+  const play = (s: boolean) => { setSure(s); setRound(r => r + 1); };
+
+  return (
+    <div ref={ref} className={`race ${sure ? 'sure' : 'unsure'}${seen ? ' go' : ''}`}>
+      <div className="race-head">
+        <span>&ldquo;{sure ? "Open Janet's email" : "Reply saying I'll be late"}&rdquo;</span>
+        <span className="race-pick">
+          <button type="button" className={sure ? 'on' : ''} aria-pressed={sure} onClick={() => play(true)}>Jev is sure</button>
+          <button type="button" className={sure ? '' : 'on'} aria-pressed={!sure} onClick={() => play(false)}>Jev isn&apos;t sure</button>
+        </span>
+      </div>
+      <div key={round} className="race-lanes">
+        <div className="lane jev">
+          <span className="lane-name">Jev</span>
+          <span className="lane-track"><span className="lane-bar" /></span>
+          <span className="lane-end">{sure ? 'clicks, about 1 s' : 'passes'}</span>
+        </div>
+        <div className="lane gemini">
+          <span className="lane-name">Gemini</span>
+          <span className="lane-track"><span className="lane-bar" /></span>
+          <span className="lane-end">{sure ? 'plan dropped' : 'plan used'}</span>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -345,6 +425,7 @@ function ProjectContent({ project: p, openFile }: { project: Project; openFile: 
         <>
           <h2>{p.how.heading}</h2>
           {p.how.intro && <p>{p.how.intro}</p>}
+          {p.id === 'exospace' && <ModelRace />}
           <ul>{p.how.points.map(t => <li key={t}>{t}</li>)}</ul>
         </>
       )}
@@ -501,7 +582,7 @@ function TreeNode({ node, depth, activeTab, openFile, expanded, toggleFolder }: 
   return (
     <button type="button" className={`tree-row${isActive ? ' active' : ''}`} style={{ paddingLeft: `${depth * 12 + 6}px` }} onClick={() => openFile(node.id)}>
       <span className="tree-arrow" />
-      {node.id === 'dotenv' ? <IconEnv /> : <IconMd />}
+      <FileIcon id={node.id} />
       <span className="tree-name">{node.name}</span>
     </button>
   );
@@ -513,9 +594,10 @@ export default function VSCodePortfolio() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set(['projects', 'blog']));
   const [accent, setAccentState] = useState('#8957e5');
   const [dark, setDarkState] = useState(true);
-  const [time, setTime] = useState<Date>(new Date());
+  const [time, setTime] = useState<Date | null>(null); // set in the browser: the prerendered page can't know the time
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
 
   const setAccent = (c: string) => {
     setAccentState(c);
@@ -533,6 +615,7 @@ export default function VSCodePortfolio() {
   }, [accent, dark]);
 
   useEffect(() => {
+    setTime(new Date());
     const t = setInterval(() => setTime(new Date()), 30000);
     return () => clearInterval(t);
   }, []);
@@ -560,7 +643,12 @@ export default function VSCodePortfolio() {
   };
 
   useEffect(() => {
-    const read = () => setActive(idFromHash(window.location.hash) ?? 'readme');
+    const read = () => {
+      const id = idFromHash(window.location.hash);
+      if (!id && window.location.hash) window.history.replaceState(null, '', window.location.pathname);
+      setActive(id ?? 'readme');
+      setDrawerOpen(false);
+    };
     read();
     window.addEventListener('popstate', read);
     window.addEventListener('hashchange', read);
@@ -588,7 +676,7 @@ export default function VSCodePortfolio() {
   };
 
   const meta = FILES[active];
-  const timeStr = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const timeStr = time?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   const renderContent = () => {
     switch (active) {
@@ -616,6 +704,7 @@ export default function VSCodePortfolio() {
 
   return (
     <div className="vscode-app">
+      <button type="button" className="skip" onClick={() => mainRef.current?.focus()}>Skip to content</button>
       {/* Title bar */}
       <div className="titlebar">
         <div className="traffic-lights">
@@ -678,10 +767,10 @@ export default function VSCodePortfolio() {
       </div>
 
       {/* Editor */}
-      <div className="editor-area">
+      <main ref={mainRef} tabIndex={-1} className="editor-area">
         <div className="tab-bar">
           <div key={active} className="tab active">
-            <IconMd />
+            <FileIcon id={active} />
             {meta.name}
           </div>
         </div>
@@ -710,7 +799,7 @@ export default function VSCodePortfolio() {
             <iframe src="/Peter_Yungman_Resume.pdf#navpanes=0&view=FitH" title="Résumé" />
             {/* Phones can't show a PDF inside a page, so they get a picture that opens it */}
             <a className="resume-img" href="/Peter_Yungman_Resume.pdf" target="_blank" rel="noopener noreferrer">
-              <img src="/resume.png" alt="Peter Yungman's résumé. Opens the PDF." />
+              <Image src="/resume.png" alt="Peter Yungman's résumé. Opens the PDF." width={1445} height={1870} sizes="100vw" />
             </a>
           </div>
         ) : (
@@ -718,7 +807,7 @@ export default function VSCodePortfolio() {
             {renderContent()}
           </div>
         )}
-      </div>
+      </main>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} openFile={openFile} />
 
